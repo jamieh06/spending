@@ -1,0 +1,2473 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Spending</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a5bd6">
+<script src="../home/back.js"></script>
+<style>
+/* ============================================================
+   To Do — macOS Tahoe 26 desktop
+   Tokens first, then wallpaper, task sheet,
+   Control Center, Dock, responsive, fallbacks.
+   ============================================================ */
+
+:root {
+  color-scheme: light dark;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-snap: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* text over glass */
+  --text-1: rgba(0, 0, 0, .85);
+  --text-2: rgba(0, 0, 0, .66);        /* 4.5:1+ on the glass over the blue wave */
+  --text-3: rgba(0, 0, 0, .30);
+  --sep: rgba(60, 60, 67, .16);
+  --hover: rgba(0, 0, 0, .045);
+  --sel: rgba(0, 0, 0, .075);
+
+  --accent: #007aff;
+  --red: #ff3b30;
+  --orange: #ff9500;
+  /* small coloured text on glass: the same hues, deepened (light) or lifted (dark) to 4.5:1 */
+  --red-text: color-mix(in srgb, var(--red) 52%, #000);   /* 4.5:1+ on the glass, like --dt-red */
+  --accent-text: color-mix(in srgb, var(--accent) 78%, #000);
+
+  /* list + view colours */
+  --c-all: #6e6e73;
+  --c-today: #007aff;
+  --c-upcoming: #ff3b30;
+  --c-done: #8e8e93;
+  --c-uni: #5856d6;
+  --c-personal: #ff9500;
+  --c-projects: #30b0c7;
+  --c-societies: #ff2d55;
+  --c-shopping: #34c759;
+
+  /* wallpaper */
+  --wp-base: #9fb4d0;
+  --wp-sky-1: #7f9cc3;
+  --wp-sky-2: #b4c2d6;
+  --wp-sky-3: #eed8b4;
+  --wp-sky-4: #d9dbe2;
+  --wp-fold: #3577de;
+  --wp-fold-hi: #8fb9ea;
+  --wp-lip-1: #e3f1f7;
+  --wp-lip-2: #8fc3ec;
+  --wp-body-1: #2d6fe0;
+  --wp-body-2: #1a4fc6;
+  --wp-body-3: #3b7fe2;
+  --wp-core: #0f3db4;
+  --wp-glow: #6aa6ec;
+  --wp-haze: #d3deec;
+  --wp-crest: #ffffff;
+  --wp-streak: #b6def5;
+
+  /* glass: the task sheet */
+  --sheet-bg: rgba(232, 238, 249, .56);
+  --sheet-side: rgba(250, 251, 253, .62);
+  --sheet-shadow: 0 24px 60px rgba(12, 36, 92, .22), 0 2px 10px rgba(12, 36, 92, .10);
+  --rim-a: rgba(255, 255, 255, .90);
+  --rim-b: rgba(255, 255, 255, .28);
+  --field-bg: rgba(255, 255, 255, .78);
+  --round-bg: rgba(255, 255, 255, .55);
+  --tick-ring: rgba(0, 0, 0, .45);       /* 3:1 against the glass */
+  --badge-ring: rgba(244, 247, 252, .95);
+
+  /* tiles (Edit Controls) */
+  /* the Details tiles' deep blue, so white titles and the pale subtitles keep 4.5:1 over the light glass */
+  --tile-bg: linear-gradient(160deg, rgba(0, 62, 170, .74), rgba(0, 54, 156, .78));
+  --tile-text: #fff;
+  --tile-sub: #e0edff;
+  --tile-warn: #ffe6e3;
+  --tile-tick: rgba(255, 255, 255, .20);
+
+  /* Control Center */
+  --cc-bg: linear-gradient(150deg, rgba(0, 46, 150, .40), rgba(0, 40, 140, .46) 55%, rgba(0, 46, 150, .42));   /* deep blue glass: white text 4.5:1+ over the bright wave */
+  --cc-text: #fff;
+  --cc-text-2: rgba(255, 255, 255, .9);
+  --cc-blur: blur(16px) saturate(190%) brightness(.68);   /* dims a bright backdrop (the crest, the pale sky) under white text */
+  --cc-label-bg: var(--cc-bg);          /* labels sit on bare wallpaper: a small glass pill keeps them 4.5:1 over the crest (both modes) */
+  --cc-label-filter: var(--cc-blur);
+  --cc-off: rgba(255, 255, 255, .20);
+  --cc-on: rgba(255, 255, 255, .97);
+  --cc-on-fg: #1a78f2;
+  --cc-track: rgba(255, 255, 255, .30);
+  --cc-shadow: 0 8px 24px rgba(8, 40, 120, .16);
+
+  /* Dock */
+  --dock-bg: rgba(255, 255, 255, .26);
+  --dock-sep: rgba(0, 0, 0, .16);
+  --dock-dot: rgba(0, 0, 0, .55);
+  --badge-bg: rgba(255, 255, 255, .94);
+  --badge-text: rgba(0, 0, 0, .78);
+  --badge-rim: rgba(0, 0, 0, .06);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text-1: rgba(255, 255, 255, .92);
+    --text-2: rgba(255, 255, 255, .64);
+    --text-3: rgba(255, 255, 255, .34);
+    --sep: rgba(255, 255, 255, .12);
+    --hover: rgba(255, 255, 255, .06);
+    --sel: rgba(255, 255, 255, .10);
+
+    /* system blue in dark too, like refs 12-14 */
+    --accent: #0a84ff;
+    --red: #ff453a;
+    --orange: #ff9f0a;
+    --red-text: color-mix(in srgb, var(--red) 66%, #fff);
+    --accent-text: color-mix(in srgb, var(--accent) 75%, #fff);
+
+    --c-all: #98989d;
+    --c-today: #0a84ff;
+    --c-upcoming: #ff453a;
+    --c-done: #98989d;
+    --c-uni: #8e8cff;
+    --c-personal: #ff9f0a;
+    --c-projects: #40c8e0;
+    --c-societies: #ff4f74;
+    --c-shopping: #30d158;
+
+    --wp-base: #0a0f22;
+    --wp-sky-1: #070b1a;
+    --wp-sky-2: #10162e;
+    --wp-sky-3: #24203c;
+    --wp-sky-4: #161b34;
+    --wp-fold: #1a3c92;
+    --wp-fold-hi: #2f4f9c;
+    --wp-lip-1: #5d79b8;
+    --wp-lip-2: #23448f;
+    --wp-body-1: #12307f;
+    --wp-body-2: #0a1d5a;
+    --wp-body-3: #163a8c;
+    --wp-core: #050f3a;
+    --wp-glow: #22479a;
+    --wp-haze: #26294a;
+    --wp-crest: #b9ccff;
+    --wp-streak: #4a6fc0;
+
+    --sheet-bg: rgba(22, 24, 34, .46);
+    --sheet-side: rgba(36, 38, 48, .50);
+    --sheet-shadow: 0 24px 60px rgba(0, 0, 0, .45), 0 2px 10px rgba(0, 0, 0, .25);
+    --rim-a: rgba(255, 255, 255, .34);
+    --rim-b: rgba(255, 255, 255, .08);
+    --field-bg: rgba(255, 255, 255, .08);
+    --round-bg: rgba(255, 255, 255, .10);
+    --tick-ring: rgba(255, 255, 255, .42);
+    --badge-ring: rgba(30, 32, 42, .95);
+
+    --tile-bg: linear-gradient(160deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .07));
+    --tile-text: rgba(255, 255, 255, .94);
+    --tile-sub: #8cc8ff;                 /* blue, not amber: one accent in both modes */
+    --tile-warn: #ffaaa4;
+    --tile-tick: rgba(255, 255, 255, .10);
+
+    --cc-bg: linear-gradient(150deg, rgba(40, 44, 62, .42), rgba(22, 24, 36, .30) 55%, rgba(34, 38, 56, .38));
+    --cc-text: rgba(255, 255, 255, .94);
+    --cc-text-2: rgba(255, 255, 255, .72);
+    --cc-blur: blur(16px) saturate(190%);
+    --cc-off: rgba(255, 255, 255, .11);
+    --cc-on: rgba(255, 255, 255, .92);
+    --cc-on-fg: #0a84ff;                 /* on toggles: white disc, system blue glyph (was orange) */
+    --cc-track: rgba(255, 255, 255, .16);
+    --cc-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+
+    --dock-bg: rgba(26, 28, 40, .40);
+    --dock-sep: rgba(255, 255, 255, .16);
+    --dock-dot: rgba(255, 255, 255, .6);
+    --badge-bg: rgba(64, 66, 80, .96);
+    --badge-text: rgba(255, 255, 255, .92);
+    --badge-rim: rgba(255, 255, 255, .22);
+  }
+}
+
+/* ---------- base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: var(--font);
+  font-size: 13px;
+  line-height: 1.25;
+  color: var(--text-1);
+  background: var(--wp-base);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: default; }
+input { border: 0; outline: 0; background: transparent; padding: 0; min-width: 0; }
+svg.ic { width: 1em; height: 1em; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+svg.ic--fill { fill: currentColor; stroke: none; }
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* shared Liquid Glass rim: bright top-left and bottom-right, dim sides */
+.rim { position: relative; }
+.rim::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, var(--rim-a) 0%, var(--rim-b) 28%, rgba(255,255,255,0) 50%, var(--rim-b) 72%, var(--rim-a) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* ---------- wallpaper ---------- */
+.wallpaper { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
+.wallpaper svg { width: 100%; height: 100%; display: block; }
+.wp-s1 { stop-color: var(--wp-sky-1); }
+.wp-s2 { stop-color: var(--wp-sky-2); }
+.wp-s3 { stop-color: var(--wp-sky-3); }
+.wp-s4 { stop-color: var(--wp-sky-4); }
+.wp-b0 { stop-color: var(--wp-lip-1); }
+.wp-b1 { stop-color: var(--wp-lip-2); }
+.wp-b2 { stop-color: var(--wp-body-1); }
+.wp-b3 { stop-color: var(--wp-body-2); }
+.wp-b4 { stop-color: var(--wp-body-3); }
+.wp-fold { fill: var(--wp-fold); }
+.wp-fold-hi { fill: var(--wp-fold-hi); }
+.wp-core { fill: var(--wp-core); }
+.wp-glow { fill: var(--wp-glow); }
+.wp-haze { fill: var(--wp-haze); }
+.wp-crest { stroke: var(--wp-crest); fill: none; }
+.wp-streak { stroke: var(--wp-streak); fill: none; }
+.wp-lip { stroke: var(--wp-lip-1); fill: none; }
+/* Static glass (see glass in the script): the SVG above is drawn once into this canvas, then hidden, so its
+   blurs never re-render. Cover + centre is the SVG's xMidYMid slice. */
+.wallpaper__raster { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; object-position: 50% 50%; }
+.wallpaper.is-raster svg { display: none; }
+/* Glass that sits still on the wallpaper gets its blurred backdrop as a baked image (--baked, same blur and
+   saturation, edges mirrored like backdrop-filter) instead of a live backdrop-filter. Same look, no re-blur per frame.
+   Two steps so there is never a frame without blur: .is-baking lays the decoded image over the live blur (it is
+   opaque, so the look doesn't change), and only frames later .is-baked turns the live blur off. */
+.sheet:is(.is-baking, .is-baked) { background: linear-gradient(var(--sheet-bg), var(--sheet-bg)), var(--baked) 0 0 / 100% 100% no-repeat; }
+.cc-sort__label:is(.is-baking, .is-baked) { background: var(--cc-label-bg), var(--baked) 0 0 / 100% 100% no-repeat; }
+.cc-edit:is(.is-baking, .is-baked) { background: var(--cc-bg), var(--baked) 0 0 / 100% 100% no-repeat; }
+/* Control Center and the Dock too: a full-window fade above them (Task details' backdrop) made every one of their
+   live blurs re-render on every frame of the fade */
+.cc-mod:is(.is-baking, .is-baked) { background: var(--cc-bg), var(--baked) 0 0 / 100% 100% no-repeat; }
+.cc-round.is-on:is(.is-baking, .is-baked) { background: linear-gradient(var(--cc-on), var(--cc-on)), var(--baked) 0 0 / 100% 100% no-repeat; }
+.dock:is(.is-baking, .is-baked) { background: linear-gradient(var(--dock-bg), var(--dock-bg)), var(--baked) 0 0 / 100% 100% no-repeat; }
+:is(.sheet, .cc-sort__label, .cc-edit, .cc-mod, .dock).is-baked { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ---------- desktop layout ---------- */
+.desktop {
+  position: relative; z-index: 1; height: 100vh; height: 100dvh;
+  /* the sheet sits centred in the space left of Control Center and grows with the window */
+  --top-gap: 28px;                                   /* wallpaper above the sheet */
+  --dock-clear: 100px;                               /* Dock (6px off the bottom, 68px tall) plus a 26px gap */
+  --cc-w: 288px;
+  --cc-right: 12px;
+  --stage: calc(100vw - var(--cc-w) - var(--cc-right));  /* width left of Control Center */
+  --edge: clamp(32px, 5vw, 72px);                    /* wallpaper either side of the sheet */
+}
+
+/* ---------- the task sheet (Edit Controls, refs 12 + 14) ---------- */
+.sheet {
+  position: absolute;
+  top: var(--top-gap);
+  bottom: var(--dock-clear);
+  left: calc(var(--stage) / 2);
+  width: min(1120px, calc(var(--stage) - 2 * var(--edge)));
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: clamp(196px, 22%, 232px) minmax(0, 1fr);
+  border-radius: 26px;
+  overflow: hidden;
+  background: var(--sheet-bg);
+  -webkit-backdrop-filter: blur(34px) saturate(165%);
+  backdrop-filter: blur(34px) saturate(165%);
+  box-shadow: var(--sheet-shadow), inset 0 0 0 .5px rgba(255,255,255,.18);
+}
+
+/* sidebar */
+.side {
+  min-height: 0;
+  overflow: auto;
+  padding: 14px 10px 14px;
+  background: var(--sheet-side);
+  border-right: .5px solid var(--sep);
+}
+.search {
+  display: flex; align-items: center; gap: 6px;
+  height: 28px;
+  margin: 0 4px 10px;
+  padding: 0 10px;
+  border-radius: 14px;
+  background: var(--field-bg);
+  box-shadow: inset 0 0 0 .5px var(--sep), 0 .5px 1px rgba(0,0,0,.04);
+  color: var(--text-2);
+}
+.search .ic { font-size: 13px; }
+.search__input { flex: 1; font-size: 13px; color: var(--text-1); }
+.search__input::placeholder { color: var(--text-3); }
+
+.nav { list-style: none; margin: 0; padding: 0; }
+.navrow {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%;
+  height: 38px;
+  padding: 0 10px 0 8px;
+  border-radius: 10px;
+  text-align: left;
+  transition: background-color 150ms var(--ease-snap);
+}
+.navrow:hover { background: var(--hover); }
+.navrow[aria-current="page"] { background: var(--sel); }
+.navrow__label { flex: 1; min-width: 0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.navrow__count { font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+
+/* coloured squircle icons */
+.sq {
+  --c: var(--c-all);
+  width: 24px; height: 24px;
+  flex: none;
+  display: grid; place-items: center;
+  border-radius: 7px;
+  color: #fff;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 78%, #fff), var(--c));
+  box-shadow: inset 0 .5px 0 rgba(255,255,255,.4), 0 .5px 1.5px rgba(0,0,0,.18);
+  font-size: 15px;
+}
+.sq .ic { stroke-width: 2; }
+.sq--all { --c: var(--c-all); }
+.sq--today { --c: var(--c-today); }
+.sq--upcoming { --c: var(--c-upcoming); }
+.sq--done { --c: var(--c-done); }
+.sq--uni { --c: var(--c-uni); }
+.sq--personal { --c: var(--c-personal); }
+.sq--projects { --c: var(--c-projects); }
+.sq--societies { --c: var(--c-societies); }
+.sq--shopping { --c: var(--c-shopping); }
+@media (prefers-color-scheme: dark) {
+  .sq { background: rgba(255,255,255,.10); color: var(--c); box-shadow: inset 0 .5px 0 rgba(255,255,255,.22), inset 0 0 0 .5px rgba(255,255,255,.08); }
+}
+
+/* main pane */
+.pane { min-height: 0; display: flex; flex-direction: column; }
+
+/* Spotlight-style add field (ref 5 header) */
+.spot {
+  display: flex; align-items: center; gap: 12px;
+  height: 62px;
+  margin: 0 10px;
+  padding: 0 6px 0 8px;
+  border-bottom: .5px solid var(--sep);
+}
+.spot__icon { font-size: 22px; color: var(--text-2); }
+.spot__icon .ic { stroke-width: 1.6; }
+.spot__input { flex: 1; font-size: 22px; font-weight: 400; letter-spacing: -0.01em; color: var(--text-1); caret-color: var(--accent); }
+.spot__input::placeholder { color: var(--text-3); }
+
+.roundbtn {
+  width: 28px; height: 28px;
+  flex: none;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--round-bg);
+  color: var(--text-2);
+  font-size: 15px;
+  box-shadow: inset 0 .5px 0 rgba(255,255,255,.5), 0 .5px 1px rgba(0,0,0,.06);
+  transition: transform 140ms var(--ease-snap), background-color 150ms var(--ease-snap);
+}
+.roundbtn:active { transform: scale(.97); }
+
+.pane__scroll { flex: 1; min-height: 0; overflow: auto; padding: 0 14px 8px; scrollbar-width: thin; scrollbar-color: var(--text-3) transparent; }
+
+.section { padding: 14px 4px 12px; }
+.section + .section { border-top: .5px solid var(--sep); }
+.section__head { display: flex; align-items: baseline; gap: 6px; margin: 0 0 10px 6px; font-size: 13px; font-weight: 600; color: var(--text-2); }
+.section__count { font-weight: 500; color: var(--text-2); font-variant-numeric: tabular-nums; }
+
+/* Today: Edit Controls tiles (ref 14) */
+.tiles { display: grid; grid-template-columns: 140px minmax(0, 1fr); grid-auto-rows: 58px; gap: 12px; }
+.tile {
+  position: relative;
+  min-width: 0;
+  background: var(--tile-bg);
+  color: var(--tile-text);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 0 0 .5px rgba(255,255,255,.14), 0 4px 14px rgba(20, 70, 170, .14);
+  transition: transform 140ms var(--ease-snap);
+}
+.tile:active { transform: scale(.97); }
+.tile__title { font-size: 13px; font-weight: 600; line-height: 16px; }
+.tile__sub { font-size: 12px; font-weight: 500; line-height: 15px; color: var(--tile-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile__sub--warn { color: var(--tile-warn); }
+.tile__tick {
+  width: 34px; height: 34px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--tile-tick);
+  box-shadow: inset 0 0 0 1.6px rgba(255,255,255,.85);
+}
+.tile--big {
+  grid-row: span 2;
+  border-radius: 26px;
+  padding: 12px 14px 13px;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.tile__top { display: flex; justify-content: space-between; align-items: flex-start; }
+.tile__flag { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,.18); color: var(--tile-warn); font-size: 15px; }
+.tile__flag .ic { stroke-width: 2.4; }
+.tile--big .tile__title { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.tile--pill {
+  border-radius: 999px;
+  padding: 0 14px 0 12px;
+  display: flex; align-items: center; gap: 9px;
+}
+.tile--pill .tile__text { min-width: 0; }
+.tile--pill .tile__tick { width: 32px; height: 32px; }
+.tile--pill .tile__title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* wider than a phone: Edit Controls fixed grid (ref 14 Zoom row). Every Today task is a
+   140px 2x2 square, tick top-left, title and subtitle bottom-left; tiles never stretch
+   and the rest of the row stays empty. The phone layout keeps its full-width pills. */
+@media (min-width: 641px) {
+  .tiles { grid-template-columns: repeat(auto-fill, 140px); grid-auto-rows: 64px; }
+  .tile--pill {
+    grid-row: span 2;
+    border-radius: 26px;
+    padding: 12px 14px 13px;
+    flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 6px;
+  }
+  .tile--pill .tile__tick { width: 34px; height: 34px; }
+  .tile--pill .tile__text { align-self: stretch; }
+  .tile--pill .tile__title { white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+  .tile--pill .tile__sub { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+}
+
+/* Spotlight clipboard-history rows (ref 5) */
+.rows { list-style: none; margin: 0; padding: 0; }
+.row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 4px 6px 4px 6px;
+  border-radius: 12px;
+  transition: background-color 150ms var(--ease-snap);
+}
+.row:hover { background: var(--hover); }
+/* While the list scrolls, rows sliding under a still pointer don't take the hover highlight: each one would fade in
+   and out on the main thread and land a frame late against the compositor's scroll. It comes back, with its fade,
+   when the scroll ends or the pointer moves (hover while scrolling, in the script). */
+.pane__scroll.is-scrolling .row { transition: none; }
+.pane__scroll.is-scrolling .row:hover { background: none; }
+.row__title { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row__meta { margin-top: 2px; font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .roundbtn { opacity: .9; }
+.meta--high { color: var(--red-text); font-weight: 600; }
+.meta--today { color: var(--accent-text); font-weight: 600; }
+
+.tick {
+  --c: var(--c-all);
+  position: relative;
+  width: 22px; height: 22px;
+  margin-left: 3px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--tick-ring);
+  transition: transform 140ms var(--ease-snap);
+}
+.tick:active { transform: scale(.97); }
+.tick::after { /* list badge, like the app badge in ref 5 */
+  content: "";
+  position: absolute; right: -4px; bottom: -3px;
+  width: 10px; height: 10px;
+  border-radius: 3.5px;
+  background: var(--c);
+  box-shadow: 0 0 0 1.5px var(--badge-ring);
+}
+.tick--uni { --c: var(--c-uni); }
+.tick--personal { --c: var(--c-personal); }
+.tick--projects { --c: var(--c-projects); }
+.tick--societies { --c: var(--c-societies); }
+.tick--shopping { --c: var(--c-shopping); }
+
+/* footer bar (ref 12: hint + Done pill) */
+.pane__foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  height: 52px;
+  margin: 0 10px;
+  padding: 0 4px 0 8px;
+  border-top: .5px solid var(--sep);
+  font-size: 12px;
+  color: var(--text-2);
+}
+.pane__hint { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pillbtn {
+  flex: none;
+  height: 28px;
+  padding: 0 15px;
+  border-radius: 14px;
+  background: var(--accent-fill);   /* white text 4.5:1+ (plain system blue is 4.0) */
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), var(--done-shadow);
+  transition: transform 140ms var(--ease-snap);
+}
+.pillbtn:active { transform: scale(.97); }
+
+/* ---------- Control Center (refs 6, 13) ---------- */
+.cc {
+  position: absolute;
+  top: var(--top-gap);
+  right: var(--cc-right);
+  width: var(--cc-w);
+  display: grid;
+  grid-template-columns: repeat(4, 63px);
+  grid-template-rows: repeat(5, 63px) auto auto;
+  gap: 12px;
+  color: var(--cc-text);
+}
+.cc-mod {
+  background: var(--cc-bg);
+  -webkit-backdrop-filter: var(--cc-blur);
+  backdrop-filter: var(--cc-blur);
+  box-shadow: var(--cc-shadow), inset 0 0 16px rgba(255,255,255,.14);
+  transition: transform 160ms var(--ease-snap), background-color 180ms var(--ease-snap);
+}
+.cc-mod:active { transform: scale(.97); }
+.cc-mod.rim::after { padding: 1.2px; background: linear-gradient(135deg, rgba(255,255,255,.95) 0%, rgba(255,255,255,.35) 26%, rgba(255,255,255,.10) 50%, rgba(255,255,255,.35) 74%, rgba(255,255,255,.9) 100%); }
+@media (prefers-color-scheme: dark) {
+  .cc-mod.rim::after { background: linear-gradient(135deg, rgba(255,255,255,.45) 0%, rgba(255,255,255,.12) 26%, rgba(255,255,255,.04) 50%, rgba(255,255,255,.12) 74%, rgba(255,255,255,.4) 100%); }
+}
+
+/* pill toggles (Wi-Fi / Focus) */
+.cc-pill {
+  grid-column: span 2;
+  border-radius: 999px;
+  display: flex; align-items: center; gap: 8px;
+  padding: 0 10px 0 9px;   /* room for "Completed" inside the pill */
+  text-align: left;
+}
+.cc-pill__icon {
+  width: 42px; height: 42px;
+  flex: none;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--cc-off);
+  color: var(--cc-text);
+  font-size: 20px;
+  box-shadow: inset 0 .5px 0 rgba(255,255,255,.35);
+}
+.cc-pill.is-on .cc-pill__icon,
+.cc-round.is-on { background: var(--cc-on); color: var(--cc-on-fg); }
+.cc-pill__text { min-width: 0; }
+.cc-pill__title { font-size: 13px; font-weight: 600; white-space: nowrap; }
+.cc-pill__sub { margin-top: 1px; font-size: 12px; color: var(--cc-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Up Next: the next task as a 2x2 module (tick, task, due and list), no transport controls */
+.cc-next {
+  grid-column: 3 / span 2;
+  grid-row: 1 / span 2;
+  border-radius: 30px;
+  padding: 13px 13px 13px 14px;
+  display: flex; flex-direction: column;
+}
+.cc-next__top { display: flex; justify-content: space-between; align-items: flex-start; }
+.cc-next__tick {
+  width: 32px; height: 32px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--tile-tick);
+  box-shadow: inset 0 0 0 1.6px rgba(255,255,255,.88);
+  transition: transform 140ms var(--ease-snap);
+}
+.cc-next__tick:active { transform: scale(.97); }
+.cc-next__label { margin-top: 2px; font-size: 11px; font-weight: 600; letter-spacing: .01em; color: var(--cc-text-2); }
+.cc-next__title { margin-top: auto; font-size: 13px; font-weight: 600; line-height: 16px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.cc-next__meta { margin-top: 2px; font-size: 12px; color: var(--cc-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cc-next__due { font-weight: 600; color: var(--tile-warn); }
+
+/* progress: 2x2 modules with a ring and a count; read-only, so no press state */
+.cc-prog {
+  grid-column: span 2;
+  grid-row: span 2;
+  border-radius: 30px;
+  padding: 13px 14px;
+  display: flex; flex-direction: column;
+}
+.cc-prog:active { transform: none; }
+.cc-ring { position: relative; width: 56px; height: 56px; }
+.cc-ring svg { width: 100%; height: 100%; display: block; transform: rotate(-90deg); }
+.cc-ring__track { fill: none; stroke: var(--cc-track); stroke-width: 5.5; }
+.cc-ring__fill { fill: none; stroke: var(--cc-on); stroke-width: 5.5; stroke-linecap: round; }
+.cc-ring__count { position: absolute; inset: 0; display: grid; place-items: center; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+.cc-ring__count small { font-size: 11px; font-weight: 500; color: var(--cc-text-2); }
+.cc-prog__title { margin-top: auto; font-size: 13px; font-weight: 600; line-height: 16px; white-space: nowrap; }
+.cc-prog__sub { margin-top: 1px; font-size: 12px; color: var(--cc-text-2); }
+
+/* round buttons (Bluetooth / AirDrop / bottom row) */
+.cc-sort { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 63px); gap: 12px; margin: 0; padding: 0; border: 0; }
+.cc-sort__legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.cc-sort__item { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.cc-round {
+  width: 63px; height: 63px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 23px;
+}
+.cc-sort__label { font-size: 11px; font-weight: 500; color: var(--cc-text-2); white-space: nowrap; text-shadow: 0 0 6px rgba(0,0,0,.18);
+  padding: 1px 6px; border-radius: 999px; background: var(--cc-label-bg); -webkit-backdrop-filter: var(--cc-label-filter); backdrop-filter: var(--cc-label-filter); }
+
+.cc-edit {
+  grid-column: 1 / -1;
+  justify-self: center;
+  margin-top: 4px;
+  height: 28px;
+  padding: 0 15px;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--cc-text);
+  background: var(--cc-bg);
+  -webkit-backdrop-filter: var(--cc-blur);
+  backdrop-filter: var(--cc-blur);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.55);
+}
+
+/* ---------- Dock (refs 9, 10, 11, 12) ---------- */
+.dock {
+  position: fixed;
+  left: 50%;
+  bottom: 6px;
+  z-index: 15;
+  transform: translateX(-50%);
+  display: flex; align-items: center; gap: 7px;
+  padding: 7px 9px;
+  border-radius: 26px;
+  background: var(--dock-bg);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: 0 10px 30px rgba(10, 30, 80, .18), inset 0 1px 0 rgba(255,255,255,.35);
+  list-style: none;
+  margin: 0;
+}
+.dock__item { position: relative; }
+.dock__btn { display: block; position: relative; transition: transform 200ms var(--ease-snap); }
+.dock__btn:hover, .dock__btn:focus-visible { transform: translateY(-4px); }
+.dock__btn:active { transform: translateY(-4px) scale(.97); }
+/* app-style icons: list-colour gradient, top gloss, rim, filled glyph with its own shading */
+.app-icon {
+  --c: var(--c-all);
+  width: 54px; height: 54px;
+  border-radius: 12.5px;
+  display: grid; place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(130% 72% at 50% -10%, rgba(255,255,255,.46), rgba(255,255,255,0) 60%),
+    linear-gradient(165deg, color-mix(in srgb, var(--c) 68%, #fff) 0%, var(--c) 48%, color-mix(in srgb, var(--c) 76%, #000) 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -1.5px 0 rgba(0,0,0,.14), inset 0 0 0 .5px rgba(255,255,255,.22), 0 3px 8px rgba(0,0,0,.20), 0 1px 2px rgba(0,0,0,.10);
+}
+.app-icon svg { width: 78%; height: 78%; overflow: visible; filter: drop-shadow(0 1.6px 1.2px rgba(0,0,0,.24)); }
+.app-icon .g-main { fill: url(#glyphLight); }
+.app-icon .g-sub { fill: rgba(255,255,255,.62); }
+.app-icon .g-line { fill: none; stroke: url(#glyphLight); stroke-width: 2.8; stroke-linecap: round; }
+.app-icon--uni { --c: var(--c-uni); }
+.app-icon--personal { --c: var(--c-personal); }
+.app-icon--projects { --c: var(--c-projects); }
+.app-icon--societies { --c: var(--c-societies); }
+.app-icon--shopping { --c: var(--c-shopping); }
+.app-icon--todo { background: radial-gradient(130% 72% at 50% -10%, rgba(255,255,255,1), rgba(255,255,255,0) 60%), linear-gradient(180deg, #ffffff 0%, #eef0f4 55%, #dcdfe6 100%); }
+.app-icon--todo svg { filter: drop-shadow(0 1px .8px rgba(0,0,0,.14)); }
+.todo-tick { fill: var(--c-today); }
+.todo-check { fill: none; stroke: #fff; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.todo-bar { fill: #c6cad3; }
+.todo-ring { fill: none; stroke-width: 2.1; }
+.todo-ring--a { stroke: var(--c-personal); }
+.todo-ring--b { stroke: var(--c-shopping); }
+.uni-cord { fill: none; stroke: #ffd23f; stroke-width: 1.8; stroke-linecap: round; }
+.uni-tassel { fill: #ffcc1a; }
+.bag-hole { fill: color-mix(in srgb, var(--c) 70%, #000); }
+.dock__badge {
+  position: absolute;
+  top: -5px; right: -6px;
+  min-width: 19px; height: 19px;
+  padding: 0 5px;
+  display: grid; place-items: center;
+  border-radius: 10px;
+  font-size: 11px; font-weight: 600; line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--badge-text);
+  background: var(--badge-bg);
+  box-shadow: 0 1px 3px rgba(0,0,0,.18), inset 0 0 0 .5px var(--badge-rim);
+  pointer-events: none;
+}
+.dock__sep { width: 1px; height: 46px; margin: 0 5px; background: var(--dock-sep); }
+.dock__dot { position: absolute; left: 50%; bottom: -6px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--dock-dot); }
+.dock__label {
+  position: absolute;
+  left: 50%; bottom: calc(100% + 16px);
+  transform: translateX(-50%) translateY(4px);
+  padding: 4px 10px;
+  border-radius: 9px;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--text-1);
+  background: var(--dock-bg);   /* no blur of its own: inside the Dock's glass it had nothing to blur (the Dock is its
+                                   backdrop root), so the plain tint looks exactly the same */
+  box-shadow: 0 4px 14px rgba(0,0,0,.14), inset 0 0 0 .5px rgba(255,255,255,.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms var(--ease-snap), transform 150ms var(--ease-snap);
+}
+.dock__item:hover .dock__label, .dock__btn:focus-visible + .dock__label { opacity: 1; transform: translateX(-50%) translateY(0); }
+.trash { width: 54px; height: 54px; }
+.trash__can { fill: url(#binGlass); stroke: rgba(70,80,100,.35); stroke-width: 1; }
+.trash__rib { stroke: rgba(70,80,100,.35); stroke-width: 1; }
+.trash__lid { fill: rgba(255,255,255,.75); stroke: rgba(70,80,100,.35); stroke-width: 1; }
+@media (prefers-color-scheme: dark) {
+  /* dark tint (ref 10): smoked squircles, glyphs tinted in each list colour */
+  .app-icon, .app-icon--todo {
+    background: radial-gradient(130% 72% at 50% -10%, rgba(255,255,255,.18), rgba(255,255,255,0) 60%), linear-gradient(165deg, #3b3d4a 0%, #24262f 55%, #16171e 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.24), inset 0 0 0 .5px rgba(255,255,255,.10), 0 3px 8px rgba(0,0,0,.42);
+  }
+  .app-icon svg, .app-icon--todo svg { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--c) 40%, transparent)); }
+  .app-icon .g-main { fill: var(--c); }
+  .app-icon .g-sub { fill: color-mix(in srgb, var(--c) 48%, transparent); }
+  .app-icon .g-line { stroke: var(--c); }
+  .app-icon--todo { --c: var(--accent); }
+  .todo-tick { fill: var(--accent); }
+  .todo-check { stroke: #1b1c22; }
+  .todo-bar { fill: rgba(255,255,255,.26); }
+  .bag-hole { fill: #1b1c22; }
+  .trash__can { fill: rgba(255,255,255,.10); stroke: rgba(255,255,255,.55); }
+  .trash__rib { stroke: rgba(255,255,255,.55); }
+  .trash__lid { fill: rgba(255,255,255,.14); stroke: rgba(255,255,255,.55); }
+}
+
+/* ---------- focus ---------- */
+:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: 2px; }
+.spot__input:focus-visible, .search__input:focus-visible { outline: 0; }
+
+/* ---------- narrow or short windows: readable stack ---------- */
+@media (max-width: 1023px), (max-height: 619px) {
+  body { overflow-x: hidden; overflow-y: auto; }
+  .desktop { height: auto; display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 24px 16px 112px; }
+  .sheet, .cc { position: static; transform: none; }
+  .sheet { width: 100%; max-width: 680px; height: auto; }
+  .pane__scroll { overflow: visible; }
+}
+@media (max-width: 640px) {
+  .sheet { grid-template-columns: minmax(0, 1fr); }
+  .side { border-right: 0; border-bottom: .5px solid var(--sep); }
+  .side .nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 4px; }
+  .tiles { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 58px; }
+  .tile--big, .tile--pill { grid-column: auto; }
+  .tile--big { grid-row: span 2; }
+  .pane__hint { white-space: normal; }
+  .dock { gap: 4px; padding: 5px 6px; border-radius: 20px; }
+  .app-icon, .trash { width: 36px; height: 36px; border-radius: 8.5px; }
+  .dock__sep { height: 30px; margin: 0 3px; }
+  .dock__badge { top: -4px; right: -4px; min-width: 15px; height: 15px; padding: 0 4px; font-size: 10px; }
+  /* Control Center spans the same 16px gutters as the task sheet: four fluid square cells instead of fixed 63px ones */
+  .cc { --cell: calc((100vw - 32px - 36px) / 4); width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(5, var(--cell)) auto auto; }
+  .cc-sort { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cc-round { width: 100%; height: auto; aspect-ratio: 1; }
+}
+
+/* ---------- accessibility fallbacks ---------- */
+@media (prefers-reduced-transparency: reduce) {
+  .sheet, .cc-mod, .cc-edit, .dock, .dock__label { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .sheet { background: rgba(246, 246, 248, .97); }
+  .side { background: rgba(236, 236, 240, 1); }
+  .dock, .dock__label { background: rgba(246, 246, 248, .96); }
+  .cc-mod, .cc-edit { background: rgb(30, 74, 168); }
+  :root { --tile-bg: rgb(26, 84, 176); --cc-label-bg: rgb(30, 74, 168); --cc-label-filter: none; }
+}
+@media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: dark) {
+  :root { --tile-bg: rgb(20, 62, 140); --cc-label-bg: rgba(48, 48, 56, .96); }   /* tile: deep enough for the dark-mode tile text */
+  .sheet { background: rgba(40, 40, 44, .97); }
+  .side { background: rgba(48, 48, 54, 1); }
+  .dock, .dock__label { background: rgba(40, 40, 44, .96); }
+  .cc-mod, .cc-edit { background: rgba(48, 48, 56, .96); }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .sheet { background: rgba(246, 246, 248, .96); }
+  .dock { background: rgba(246, 246, 248, .96); }
+  .cc-mod, .cc-edit { background: rgb(30, 74, 168); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 150ms !important; transition-property: opacity !important; }
+}
+
+/* ---------- rendered data ---------- */
+.tick.is-done { box-shadow: none; }
+.tick.is-done::after { display: none; }
+.row.is-done .row__title { color: var(--text-2); }
+.empty { margin: 0; padding: 32px 8px; text-align: center; font-size: 13px; color: var(--text-2); }
+
+/* ============================================================
+   Task actions (piece B): Spotlight add panel, quiet tick,
+   drag to reorder / onto the Dock, notification banner.
+   Motion: transform and opacity only.
+   ============================================================ */
+:root {
+  --panel-bg: rgba(248, 250, 254, .90);
+  --panel-rim: inset 0 1px 0 rgba(255,255,255,.55), inset 0 0 0 .5px rgba(255,255,255,.25);
+  --panel-shadow: 0 8px 32px rgba(0, 0, 0, .18);
+  --panel-text-2: rgba(0, 0, 0, .60);
+  --chip-bg: rgba(0, 0, 0, .055);
+  --chip-hover: rgba(0, 0, 0, .095);
+  --accent-fill: color-mix(in srgb, var(--accent) 86%, #000);  /* white text on it stays above 4.5:1 */
+  --on-accent: #fff;
+  --ghost-bg: rgb(228, 241, 255);       /* .78 white over the 20px-blurred, 180%-saturated sheet, as a plain fill */
+  --banner-bg: rgba(246, 248, 252, .80);
+  --spot-bg: rgba(248, 250, 254, .96);   /* thick enough that the Today tiles don't read through */
+  --done-shadow: 0 1px 3px rgba(0, 60, 160, .20);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --panel-bg: rgba(40, 42, 54, .90);
+    --panel-rim: inset 0 1px 0 rgba(255,255,255,.18), inset 0 0 0 .5px rgba(255,255,255,.10);
+    --panel-shadow: 0 8px 32px rgba(0, 0, 0, .35);
+    --panel-text-2: rgba(255, 255, 255, .62);
+    --chip-bg: rgba(255, 255, 255, .08);
+    --chip-hover: rgba(255, 255, 255, .14);
+    --accent-fill: color-mix(in srgb, var(--accent) 80%, #000);  /* white text stays above 4.5:1 */
+    --on-accent: #fff;
+    --ghost-bg: rgb(41, 49, 78);
+    --banner-bg: rgba(36, 38, 48, .74);
+    --spot-bg: rgba(40, 42, 54, .95);
+    --done-shadow: 0 1px 3px rgba(0, 0, 0, .30);
+  }
+}
+
+/* Spotlight results panel under the add field (standard 8, refs 3 and 5) */
+.pane { position: relative; }
+.spot-panel {
+  position: absolute;
+  top: 60px; left: 12px; right: 12px;
+  z-index: 6;
+  max-width: 680px;
+  padding: 6px;
+  border-radius: 20px;
+  background: var(--spot-bg);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  backdrop-filter: blur(40px) saturate(180%);
+  box-shadow: var(--panel-shadow), var(--panel-rim);
+  opacity: 0;
+  transform: translateY(-6px) scale(.98);
+  transform-origin: 50% 0;
+  pointer-events: none;
+  /* closing (to this state) is quicker than opening */
+  transition: opacity 150ms var(--ease-snap), transform 160ms var(--ease-snap);
+}
+.spot-panel.is-open { opacity: 1; transform: none; filter: none; pointer-events: auto; transition: opacity 180ms var(--ease-snap), transform 240ms var(--ease-sheet); }
+.spot-hit {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; height: 36px;
+  padding: 0 10px 0 6px;
+  border-radius: 10px;
+  text-align: left;
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  transition: transform 140ms var(--ease-snap), opacity 150ms var(--ease-snap);
+}
+.spot-hit:active { transform: scale(.97); }
+.spot-hit[aria-disabled="true"] { background: var(--chip-bg); color: var(--panel-text-2); }
+.spot-hit__icon {
+  width: 24px; height: 24px; flex: none;
+  display: grid; place-items: center;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .22);
+  font-size: 15px;
+}
+.spot-hit__icon .ic { stroke-width: 2.2; }
+.spot-hit[aria-disabled="true"] .spot-hit__icon { background: var(--chip-bg); }
+.spot-hit__text { flex: 1; min-width: 0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spot-hit__title { font-weight: 600; }
+.spot-hit__meta { flex: none; max-width: 45%; font-size: 12px; font-weight: 500; opacity: .86; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spot-hit__key { flex: none; font: inherit; font-size: 12px; font-weight: 600; opacity: .8; }
+.spot-opt { display: flex; align-items: flex-start; gap: 8px; padding: 6px 4px 2px 6px; }
+.spot-opt + .spot-opt { padding-top: 2px; }
+.spot-opt__head { flex: none; width: 58px; line-height: 28px; font-size: 11px; font-weight: 600; letter-spacing: .01em; color: var(--panel-text-2); }
+.chips { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 14px;
+  font-size: 12px; font-weight: 500;
+  white-space: nowrap;
+  color: var(--text-1);
+  background: var(--chip-bg);
+  transition: transform 140ms var(--ease-snap), background-color 150ms var(--ease-snap), color 150ms var(--ease-snap);
+}
+.chip:hover { background: var(--chip-hover); }
+.chip:active { transform: scale(.97); }
+.chip[aria-pressed="true"] { background: var(--accent-fill); color: var(--on-accent); }
+.chip .ic { font-size: 13px; }
+.chip__dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--c, var(--c-all)); box-shadow: 0 0 0 1px rgba(255,255,255,.5); }
+.chip--uni { --c: var(--c-uni); }
+.chip--personal { --c: var(--c-personal); }
+.chip--projects { --c: var(--c-projects); }
+.chip--societies { --c: var(--c-societies); }
+.chip--shopping { --c: var(--c-shopping); }
+.chip-date { position: relative; display: inline-flex; }
+/* the native date input sits hidden under its chip, so its picker opens there */
+.chip-date__input { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+/* Quiet tick: the circle fills, a check wipes in, then the row slides out (rows, tiles, Up Next) */
+.tick__fill, .tick__check { position: absolute; inset: 0; pointer-events: none; }
+.tick__fill {
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0;
+  transform: scale(.6);
+  transition: opacity 160ms var(--ease-snap), transform 160ms var(--ease-snap);
+}
+.tick__check {
+  display: grid; place-items: center;
+  overflow: hidden;
+  color: #fff;
+  font-size: 14px;
+  transform: translateX(-100%);
+  transition: transform 160ms var(--ease-snap);
+}
+/* the glyph box fills the circle (padding keeps the glyph size), so its 100% shift exactly cancels the wrapper's and no
+   sliver of the check peeks out beside an unticked circle */
+.tick__check > .ic { width: 100%; height: 100%; padding: calc(50% - .5em); stroke-width: 2.6; transform: translateX(100%); transition: transform 160ms var(--ease-snap); }
+:is(.tick, .tile__tick, .cc-next__tick):is(.is-done, .is-ticking) .tick__fill { opacity: 1; transform: none; }
+:is(.tick, .tile__tick, .cc-next__tick):is(.is-done, .is-ticking) .tick__check,
+:is(.tick, .tile__tick, .cc-next__tick):is(.is-done, .is-ticking) .tick__check > .ic { transform: none; }
+:is(.tick, .tile__tick, .cc-next__tick).is-ticking .tick__check,
+:is(.tick, .tile__tick, .cc-next__tick).is-ticking .tick__check > .ic { transition-delay: 20ms; }
+.tick.is-done .tick__fill, .tick.is-unticking .tick__fill { background: var(--c); }
+.tick::after { transition: opacity 150ms var(--ease-snap); }
+.tick.is-ticking::after { opacity: 0; }
+.tile__tick, .cc-next__tick { position: relative; }
+.tile__tick .tick__fill, .cc-next__tick .tick__fill { background: var(--cc-on); }
+.tile__tick .tick__check, .cc-next__tick .tick__check { color: var(--cc-on-fg); font-size: 19px; }
+.tile__tick .tick__check > .ic, .cc-next__tick .tick__check > .ic { stroke-width: 2.4; }
+.no-anim, .no-anim * { transition: none !important; }
+.cc-next__tick.is-ticking { pointer-events: none; }
+
+/* rows and tiles take keyboard focus (Delete, Alt+arrows) and aren't text-selectable, like system lists */
+.task { -webkit-user-select: none; user-select: none; }
+.row.task:focus-visible { outline-offset: -2px; }
+.task.is-leaving { pointer-events: none; }
+/* a ticked row's fading copy, clipped to the list, while the real list has already closed the gap */
+.leave-layer { position: absolute; z-index: 2; overflow: hidden; pointer-events: none; }
+.leave-layer > * { pointer-events: auto; list-style: none; }
+
+/* Drag: a lifted glass copy follows the pointer; neighbours slide to make room */
+.drag-ghost { position: fixed; left: 0; top: 0; z-index: 45; pointer-events: none; will-change: transform; }
+.drag-ghost__body {
+  height: 100%;
+  border-radius: 12px;
+  background: var(--ghost-bg);   /* it follows the pointer: a tuned fill, so nothing re-blurs while it moves */
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .20), var(--panel-rim);
+  transform: scale(1.02);
+  animation: ghost-lift 200ms var(--ease-snap);
+  transition: transform 200ms var(--ease-snap), opacity 200ms var(--ease-snap);
+}
+@keyframes ghost-lift { from { transform: none; } }
+/* away from the list (heading for the Dock) it shrinks around the pointer so the icons stay visible */
+.drag-ghost.is-away .drag-ghost__body { transform: scale(.5); opacity: .92; }
+html.is-dragging .row:hover { background: none; }
+.drag-ghost .row { height: 100%; background: none; }
+.drag-ghost--tile .drag-ghost__body { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; border-radius: 26px; }
+.drag-ghost--tile .tile { width: 100%; height: 100%; box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 12px 32px rgba(20, 70, 170, .28); }
+.task.is-drag-source { opacity: 0; }
+.task.is-drag-source.is-drag-fixed { opacity: .35; }
+.rows.is-sorting > .task:not(.is-drag-source) { transition: transform 200ms var(--ease-snap), background-color 150ms var(--ease-snap); }
+html.is-dragging, html.is-dragging * { cursor: grabbing !important; -webkit-user-select: none; user-select: none; }
+html.is-dragging.is-drop-blocked, html.is-dragging.is-drop-blocked * { cursor: not-allowed !important; }
+.dock__item.is-drop .dock__btn { transform: translateY(-6px) scale(1.06); }
+.dock__item.is-drop .dock__label { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Notification banner with Undo (standard 10) */
+.banner {
+  position: fixed;
+  top: 12px; right: 12px;
+  z-index: 50;
+  width: 344px;
+  max-width: calc(100vw - 24px);
+  min-height: 64px;
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 12px 12px 14px;
+  border-radius: 20px;
+  color: var(--text-1);
+  background: var(--banner-bg);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: var(--panel-shadow), var(--panel-rim);
+  opacity: 0;
+  transform: translate(24px, -8px) scale(.96);
+  pointer-events: none;
+  transition: opacity 400ms var(--ease-sheet), transform 400ms var(--ease-sheet);
+}
+.banner.is-in { opacity: 1; transform: none; filter: none; pointer-events: auto; }
+.banner.is-out { opacity: 0; transform: translateX(calc(100% + 24px)); filter: none; transition-duration: 250ms; transition-timing-function: var(--ease-sheet); }
+.banner .app-icon { width: 38px; height: 38px; border-radius: 9px; }
+.banner .app-icon svg { filter: none; }
+.banner__text { min-width: 0; }
+.banner__title { font-size: 13px; font-weight: 600; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.banner__body { margin-top: 1px; font-size: 13px; line-height: 16px; color: var(--text-1); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.banner__undo {
+  height: 28px;
+  padding: 0 13px;
+  border-radius: 14px;
+  font-size: 13px; font-weight: 500;
+  background: var(--chip-bg);
+  box-shadow: inset 0 0 0 .5px var(--sep);
+  transition: transform 140ms var(--ease-snap), background-color 150ms var(--ease-snap);
+}
+.banner__undo:hover { background: var(--chip-hover); }
+.banner__undo:active { transform: scale(.97); }
+@media (max-width: 640px) {
+  .banner { top: 8px; right: 8px; left: 8px; width: auto; max-width: none; }
+  dialog > .banner { top: auto; bottom: 8px; }   /* over a sheet: below it, not over its title */
+  .menu { max-width: calc(100vw - 32px); }
+  .spot-opt { flex-direction: column; gap: 2px; }
+  .spot-opt__head { width: auto; line-height: 20px; }
+  .spot-hit__meta { display: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .spot-panel, .banner, .drag-ghost__body { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(246, 246, 248, .97); }
+}
+@media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: dark) {
+  .spot-panel, .banner, .drag-ghost__body { background: rgba(40, 40, 44, .97); }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .spot-panel, .banner, .drag-ghost__body { background: rgba(246, 246, 248, .97); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drag-ghost__body { animation: none; }
+  .banner, .banner.is-in, .banner.is-out { transform: none; filter: none; }
+  .spot-panel { transform: none; filter: none; }
+}
+
+/* ============================================================
+   Task details (piece C): its own glass sheet in the Edit Controls
+   language (refs 12 + 14). Section headers, tiles, pills and round
+   toggles; no browser form chrome. Opens from a row's info button,
+   a Today tile, Up Next, Enter on a focused task or a double-click.
+   ============================================================ */
+:root {
+  /* Liquid Glass sheet (standard s1): clear enough that the wallpaper's blue tints it */
+  --dt-bg: rgba(255, 255, 255, .22);
+  --dt-shadow: 0 8px 32px rgba(0, 0, 0, .18);   /* one soft layer (standard s1) */
+  --dt-spec: rgba(255, 255, 255, .55);         /* top-weighted highlight */
+  --on-fill: rgba(255, 255, 255, .96);         /* a chosen option: white, like Control Center's on state */
+  /* ref 14 tiles: deep, saturated translucent blue, white titles, pale blue subtitles */
+  --dt-tile: rgba(0, 62, 170, .74);
+  --dt-tile-hover: rgba(0, 70, 186, .82);
+  --dt-tile-rim: inset 0 1px 0 rgba(255,255,255,.30), inset 0 0 0 .5px rgba(255,255,255,.16);
+  --dt-on-tile: #fff;
+  --dt-on-tile-2: #d4e8ff;
+  --dt-chip: rgba(255, 255, 255, .26);
+  --dt-text-2: rgba(0, 0, 0, .72);         /* headers and labels on the clearer glass keep 4.5:1 */
+  --dt-red: color-mix(in srgb, var(--red) 52%, #000);
+  --dt-glow: 0 0 0 3px color-mix(in srgb, var(--accent) 38%, transparent);
+  --dt-minus: rgba(0, 0, 0, .10);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --dt-bg: rgba(30, 30, 34, .40);
+    --dt-shadow: 0 8px 32px rgba(0, 0, 0, .35);
+    --dt-spec: rgba(255, 255, 255, .18);
+    --dt-tile: rgba(18, 108, 255, .32);
+    --dt-tile-hover: rgba(18, 108, 255, .42);
+    --dt-tile-rim: inset 0 1px 0 rgba(255,255,255,.18), inset 0 0 0 .5px rgba(255,255,255,.10);
+    --dt-on-tile-2: #8cc8ff;
+    --dt-chip: rgba(255, 255, 255, .10);
+    --dt-text-2: rgba(255, 255, 255, .62);
+    --dt-red: color-mix(in srgb, var(--red) 62%, #fff);
+    --dt-minus: rgba(255, 255, 255, .14);
+  }
+}
+
+/* the dialog is only a positioned box; the glass inside it carries the look and the motion */
+.dt {
+  position: fixed;
+  inset: auto;
+  top: 28px;                                  /* pinned to the task sheet's edges: .desktop's --top-gap and --dock-clear */
+  bottom: 100px;
+  left: calc((100vw - 300px) / 2 - 230px);   /* centred over the task sheet, left of Control Center */
+  width: 460px;
+  height: auto;
+  max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0;
+  background: none;
+  color: var(--text-1);
+  --panel-text-2: var(--dt-text-2);
+  overflow: visible;
+}
+.dt::backdrop { background: rgba(12, 30, 70, .14); opacity: 0; transition: opacity 300ms cubic-bezier(0.32, 0.72, 0, 1); }
+.dt.is-in::backdrop { opacity: 1; }
+@media (prefers-color-scheme: dark) { .dt::backdrop { background: rgba(0, 0, 0, .32); } }
+html:has(.dt[open]) body { overflow: hidden; }
+
+.dt__glass {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+  border-radius: 26px;
+  background: var(--dt-bg);
+  -webkit-backdrop-filter: blur(36px) saturate(180%);
+  backdrop-filter: blur(36px) saturate(180%);
+  box-shadow: var(--dt-shadow), inset 0 1px 0 var(--dt-spec), inset 0 0 0 .5px rgba(255,255,255,.18);
+  transform-origin: 50% 30%;
+  /* closed: a little small and clear; it materialises with scale and opacity (no filter: a blur on top of the
+     backdrop blur re-rendered the whole sheet every frame of the animation) */
+  opacity: 0;
+  transform: scale(.96);
+  transition: opacity 340ms var(--ease-sheet), transform 340ms var(--ease-sheet);
+}
+.dt.is-in .dt__glass { opacity: 1; transform: none; filter: none; }
+.dt.is-out .dt__glass { transition-duration: 220ms; }
+.dt__glass:focus { outline: 0; }
+
+:where(.dt) :is(textarea, input) {
+  display: block; width: 100%;
+  margin: 0; border: 0; outline: 0;
+  background: none;
+  font: inherit; color: inherit;
+  resize: none;
+  caret-color: var(--accent);
+  -webkit-appearance: none; appearance: none;
+}
+.dt textarea { overflow: hidden; }
+.dt :is(textarea, input)::placeholder { color: var(--panel-text-2); opacity: 1; }
+.dt :is(textarea, input):focus-visible { outline: 0; }
+
+.dt__head { padding: 24px 24px 8px; }
+.dt__title {
+  margin: 0 -8px; width: calc(100% + 16px);
+  padding: 4px 8px;
+  border-radius: 10px;
+  font-size: 22px; font-weight: 600; line-height: 26px; letter-spacing: -0.01em;
+  transition: background-color 150ms var(--ease-snap), box-shadow 150ms var(--ease-snap);
+}
+.dt__title:hover { background: var(--chip-bg); }
+/* editing: a plain text field with the focus glow, not a filled blue box (reads like Edit Lists' heading until edited) */
+.dt__title:focus { background: var(--field-bg); box-shadow: inset 0 0 0 .5px var(--sep), var(--dt-glow); }
+/* Opening and closing, the focus look doesn't fade on its own (its fade was all but over in 60ms anyway): a focus fade
+   under the moving glass repainted the sheet on the main thread every frame and cost frames */
+.dt:not(.is-in) :is(.dt__title, .dt-notes) { transition: none; }
+
+.dt__scroll {
+  min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 24px 12px;
+  scrollbar-width: thin; scrollbar-color: var(--text-3) transparent;
+  /* content fades under the title and footer instead of a hard clip */
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+}
+.dt-sec { padding: 12px 0 16px; }
+.dt-sec + .dt-sec { border-top: .5px solid var(--sep); }
+.dt-sec__head { display: flex; align-items: baseline; gap: 6px; margin: 0 0 8px; font-size: 13px; font-weight: 600; line-height: 16px; color: var(--panel-text-2); }   /* flush with the tiles, like ref 14 */
+.dt-sec__count { font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* tiles: deep translucent blue on the glass, white titles and pale blue subtitles (ref 14) */
+.dt-tile { border-radius: 22px; background: var(--dt-tile); box-shadow: var(--dt-tile-rim); transition: box-shadow 150ms var(--ease-snap); }
+.dt-tile, .dt-pill, .dt-round, .dt-list {
+  color: var(--dt-on-tile);
+  --text-1: var(--dt-on-tile);
+  --panel-text-2: var(--dt-on-tile-2);
+  --chip-bg: rgba(255, 255, 255, .14);
+  --sep: rgba(255, 255, 255, .22);
+  --tick-ring: rgba(255, 255, 255, .78);
+  --dt-minus: rgba(255, 255, 255, .20);
+}
+.dt-tile :is(textarea, input) { caret-color: var(--dt-on-tile); }
+.dt-tile :is(textarea, input)::placeholder { color: var(--dt-on-tile-2); }
+/* a done step: white disc, check in the tile's blue */
+.dt-step__tick { --c: #fff; }
+.dt-step__tick .tick__fill { background: #fff; }
+.dt-step__tick .tick__check { color: #0a4fb4; }
+/* chosen options: white with a blue glyph, like Control Center's on state (ref 13), so they stand out from the blue tiles */
+.dt :is(.dt-pill, .dt-round, .dt-list, .dt-cal__day)[aria-pressed="true"] {
+  background: var(--on-fill); color: var(--accent-fill); --text-1: var(--accent-fill);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 1px 3px rgba(0, 20, 80, .18);
+}
+.dt-notes { padding: 12px 16px; }
+.dt-notes:focus-within { box-shadow: var(--dt-tile-rim), var(--dt-glow); }
+.dt-notes textarea { min-height: 54px; font-size: 13px; line-height: 18px; }
+
+/* steps: rows with the task rows' quiet round tick, a removal badge like ref 14 */
+.dt-steps { list-style: none; margin: 0; padding: 0; }
+.dt-step, .dt-step-add {
+  display: grid; grid-template-columns: 22px minmax(0, 1fr) 22px; align-items: center; gap: 10px;
+  min-height: 44px;
+  padding: 0 8px 0 10px;
+  border-radius: 18px;   /* concentric: the 22px tile less its 4px padding */
+  transition: background-color 150ms var(--ease-snap);
+}
+.dt-steps-tile { padding: 4px; }
+/* separators start under the text, like Notification Center groups */
+.dt-step + .dt-step, .dt-steps:not(:empty) + .dt-step-add { background-image: linear-gradient(var(--sep), var(--sep)); background-size: calc(100% - 44px) .5px; background-position: 44px 0; background-repeat: no-repeat; }
+.dt-step:focus-within, .dt-step-add:focus-within { background: var(--chip-bg); }
+.dt-step__text { font-size: 13px; line-height: 18px; padding: 6px 0; text-overflow: ellipsis; }
+.dt-step.is-done .dt-step__text { color: var(--panel-text-2); }
+.tick.dt-step__tick { margin: 0; }
+.tick.dt-step__tick::after { display: none; }
+.dt-minus {
+  width: 22px; height: 22px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--dt-minus);
+  color: var(--text-1);
+  font-size: 13px;
+  transition: transform 140ms var(--ease-snap), background-color 150ms var(--ease-snap), color 150ms var(--ease-snap);
+}
+.dt-minus .ic { stroke-width: 2.4; }
+.dt-minus:hover { background: var(--dt-red); color: #fff; }
+.dt-minus:active { transform: scale(.97); }
+.dt-step-add { grid-template-columns: 22px minmax(0, 1fr); }
+.dt-step-add__icon { display: grid; place-items: center; font-size: 20px; color: var(--panel-text-2); }
+.dt-step-add__icon .ic { stroke-width: 1.6; }
+.dt-step-add__input { font-size: 13px; line-height: 18px; padding: 6px 0; }
+
+/* due: pills, then a small glass calendar instead of the browser's picker */
+.dt-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.dt-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  flex: 1 0 auto; justify-content: center;   /* a wrapped row fills the width evenly instead of leaving one pill alone */
+  height: 36px; padding: 0 16px;
+  border-radius: 18px;
+  font-size: 13px; font-weight: 500; white-space: nowrap;
+  background: var(--dt-tile);
+  box-shadow: var(--dt-tile-rim);
+  transition: transform 140ms var(--ease-snap), background-color 150ms var(--ease-snap), color 150ms var(--ease-snap);
+}
+.dt-pill .ic { font-size: 14px; }
+.dt-pill:hover { background: var(--dt-tile-hover); }
+.dt-pill:active { transform: scale(.97); }
+
+.dt-cal { margin-top: 10px; padding: 12px 12px 10px; width: 100%; max-width: 300px; }
+.dt-cal[hidden] { display: none; }
+.dt-cal__head { display: flex; align-items: center; gap: 6px; margin: 0 0 8px 6px; }
+.dt-cal__month { flex: 1; font-size: 13px; font-weight: 600; }
+.dt-cal__nav {
+  width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%;
+  font-size: 14px; color: var(--text-1);
+  transition: background-color 150ms var(--ease-snap), transform 140ms var(--ease-snap);
+}
+.dt-cal__nav:hover { background: var(--chip-bg); }
+.dt-cal__nav:active { transform: scale(.97); }
+.dt-cal__nav .ic { stroke-width: 2.2; }
+.dt-cal__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 2px; justify-items: center; }
+.dt-cal__dow { font-size: 11px; font-weight: 600; line-height: 22px; letter-spacing: .01em; color: var(--panel-text-2); }
+.dt-cal__day {
+  width: 34px; height: 34px; border-radius: 50%;
+  font-size: 13px; font-variant-numeric: tabular-nums;
+  transition: background-color 150ms var(--ease-snap), transform 140ms var(--ease-snap);
+}
+.dt-cal__day:hover { background: var(--chip-bg); }
+.dt-cal__day:active { transform: scale(.97); }
+.dt-cal__day[aria-current="date"] { font-weight: 700; box-shadow: inset 0 0 0 1.5px var(--tick-ring); }
+.dt-cal__day[aria-pressed="true"] { font-weight: 600; }
+
+/* priority: Control Center round toggles with a label under each */
+.dt-pri { display: flex; gap: 24px; }
+.dt-pri__item { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.dt-round {
+  width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%;
+  font-size: 18px;
+  background: var(--dt-tile);
+  box-shadow: var(--dt-tile-rim);
+  transition: transform 140ms var(--ease-snap), background-color 180ms var(--ease-snap), color 180ms var(--ease-snap);
+}
+.dt-round:hover { background: var(--dt-tile-hover); }
+.dt-round:active { transform: scale(.97); }
+.dt-round .ic { stroke-width: 2.2; }
+.dt-pri__label { font-size: 11px; font-weight: 500; letter-spacing: .01em; color: var(--panel-text-2); }
+.dt-round[aria-pressed="true"] + .dt-pri__label { color: var(--text-1); font-weight: 600; }
+
+/* list: pill tiles with the Dock's own squircle icon (ref 14 pill tiles) */
+.dt-lists { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 8px; }
+.dt-list {
+  display: flex; align-items: center; gap: 9px;
+  min-width: 0; height: 44px;
+  padding: 0 12px 0 8px;
+  border-radius: 22px;
+  text-align: left;
+  font-size: 13px; font-weight: 600;
+  background: var(--dt-tile);
+  box-shadow: var(--dt-tile-rim);
+  transition: transform 140ms var(--ease-snap), background-color 150ms var(--ease-snap), color 150ms var(--ease-snap);
+}
+.dt-list:hover { background: var(--dt-tile-hover); }
+.dt-list:active { transform: scale(.97); }
+.dt-list__name { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dt-list .app-icon { width: 28px; height: 28px; flex: none; border-radius: 6.5px; box-shadow: inset 0 .5px 0 rgba(255,255,255,.5), 0 1px 2px rgba(0,0,0,.18); }
+.dt-list .app-icon svg { filter: none; }
+.dt-list__none { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 6.5px; background: var(--chip-bg); font-size: 15px; }
+
+/* footer, like ref 12: quiet Delete on the left, the Done pill on the right */
+.dt__foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin: 0 24px; padding: 12px 0 24px;   /* lines up with the sections; bottom inset = side inset */
+  border-top: .5px solid var(--sep);
+}
+.dt__delete, .dt__done {
+  height: 36px; padding: 0 16px; border-radius: 18px;
+  font-size: 13px; font-weight: 500;
+  transition: transform 140ms var(--ease-snap), background-color 150ms var(--ease-snap);
+}
+.dt__delete { color: var(--dt-red); background: var(--dt-chip); box-shadow: inset 0 1px 0 rgba(255,255,255,.30), inset 0 0 0 .5px rgba(255,255,255,.16); }
+.dt__delete:hover { background: color-mix(in srgb, var(--dt-chip), var(--red) 12%); }
+.dt__done { padding: 0 20px; font-weight: 600; background: var(--accent-fill); color: var(--on-accent); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), var(--done-shadow); }
+.dt__delete:active, .dt__done:active { transform: scale(.97); }
+
+/* Up Next opens details too: the whole module is the button, its tick stays on top */
+.cc-next__open { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.cc-next__tick { z-index: 2; }
+.cc-next:not([data-id]) .cc-next__open { display: none; }
+
+/* narrow or short windows: the sheet fills the screen less a 16px gutter */
+@media (max-width: 1023px), (max-height: 619px) {
+  .dt { top: 16px; bottom: auto; left: 16px; right: 16px; width: auto; max-width: 460px; margin: 0 auto; }
+  /* ends above the Dock rather than leaving a sliver of it showing underneath */
+  .dt__glass { height: auto; max-height: calc(100vh - 104px); max-height: calc(100dvh - 104px); }
+}
+/* phones and touch: every control gets a 44x44 hit area; small glyphs keep their size */
+@media (max-width: 640px), (pointer: coarse) {
+  .dt-step__tick::before, .dt-minus::before { content: ""; position: absolute; inset: -11px; }
+  .dt-minus { position: relative; }
+  .dt-step, .dt-step-add { min-height: 48px; }
+  .dt-step__text, .dt-step-add__input { height: 44px; padding-block: 0; }
+  .dt-round { width: 44px; height: 44px; }
+  .dt-pill { height: 44px; padding: 0 16px; border-radius: 22px; }
+  .dt__delete, .dt__done { height: 44px; border-radius: 22px; }
+  .dt__delete { padding: 0 18px; }
+  .dt__done { min-width: 88px; padding: 0 24px; }
+  /* date picker: seven 44px columns (308px, fits a 375px phone), rows 44px apart; the 34px circles and 26px arrows keep their size */
+  .dt-cal { max-width: 332px; padding-inline: 0; }
+  .dt-cal__head { gap: 18px; margin: 0 12px 8px 18px; }
+  .dt-cal__nav, .dt-cal__day { position: relative; }
+  .dt-cal__nav::before, .dt-cal__day::before { content: ""; position: absolute; inset: calc((100% - 44px) / 2); }
+  .dt-cal__grid { grid-template-columns: repeat(7, 44px); justify-content: center; row-gap: 10px; }
+}
+@media (max-width: 640px) {
+  .dt__head { padding: 16px 16px 8px; }
+  .dt__scroll { padding: 0 16px 12px; }
+  .dt__foot { margin: 0 16px; padding: 12px 0 16px; }
+  .dt__glass { max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px); }
+}
+/* phones: 16px text so the page doesn't zoom when a field takes focus */
+@media (pointer: coarse) {
+  .dt-notes textarea, .dt-step__text, .dt-step-add__input { font-size: 16px; line-height: 21px; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .dt__glass { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(246, 246, 248, .98); }
+  :root { --dt-tile: rgb(26, 84, 176); --dt-tile-hover: rgb(18, 76, 168); --dt-chip: rgba(0, 0, 0, .06); }
+}
+@media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: dark) {
+  .dt__glass { background: rgba(40, 40, 44, .98); }
+  :root { --dt-tile: rgb(30, 62, 118); --dt-tile-hover: rgb(36, 72, 136); --dt-chip: rgba(255, 255, 255, .10); }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .dt__glass { background: rgba(246, 246, 248, .98); }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media (prefers-color-scheme: dark) { .dt__glass { background: rgba(40, 40, 44, .98); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dt__glass { transform: none; filter: none; }
+  .dt::backdrop, .al::backdrop { transition-duration: 150ms; }
+}
+
+/* ============================================================
+   Lists and backup (piece D): the Edit Lists sheet (same glass,
+   tiles, pills, round toggles and footer as Task details), a
+   macOS alert for confirmations, and the Dock's context menu.
+   ============================================================ */
+:root {
+  /* system colours a list can wear (stored as the light hex; dark mode gets Apple's dark variants) */
+  --sys-red: #ff3b30; --sys-orange: #ff9500; --sys-yellow: #ffcc00; --sys-green: #34c759; --sys-teal: #30b0c7;
+  --sys-blue: #007aff; --sys-indigo: #5856d6; --sys-purple: #af52de; --sys-pink: #ff2d55; --sys-brown: #a2845e;
+  --danger-fill: color-mix(in srgb, var(--red) 76%, #000);   /* white text on it stays above 4.5:1 */
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sys-red: #ff453a; --sys-orange: #ff9f0a; --sys-yellow: #ffd60a; --sys-green: #30d158; --sys-teal: #40c8e0;
+    --sys-blue: #0a84ff; --sys-indigo: #8e8cff; --sys-purple: #bf5af2; --sys-pink: #ff4f74; --sys-brown: #ac8e68;
+    --danger-fill: color-mix(in srgb, var(--red) 72%, #000);
+  }
+}
+
+/* the sheet: everything else comes from .dt (position, glass, materialise motion, sections, footer) */
+.el__title { margin: 0; padding: 4px 0; font-size: 22px; font-weight: 600; line-height: 26px; letter-spacing: -0.01em; }
+.el-lists { list-style: none; margin: 0; padding: 0; }
+.el-row, .el-add {
+  display: grid; grid-template-columns: 30px minmax(0, 1fr) auto 22px; align-items: center; gap: 10px;
+  min-height: 44px;   /* the same row as Steps */
+  padding: 0 8px 0 7px;
+  border-radius: 18px;
+  transition: background-color 150ms var(--ease-snap);
+}
+.el-lists-tile { padding: 4px; }
+/* separators start under the name, like the Steps tile */
+.el-row + .el-row, .el-lists:not(:empty) + .el-add { background-image: linear-gradient(var(--sep), var(--sep)); background-size: calc(100% - 47px) .5px; background-position: 47px 0; background-repeat: no-repeat; }
+.el-row.is-sel { background-color: rgba(0, 20, 80, .28); }   /* a darker band, so white text keeps its contrast on it */
+.el-add:focus-within { background-color: var(--chip-bg); }
+.el-icon { position: relative; width: 30px; height: 30px; border-radius: 7px; transition: transform 140ms var(--ease-snap); }
+/* the chosen icon's ring fades in with opacity (not an animated box-shadow) */
+.el-icon::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 2px rgba(255, 255, 255, .92); opacity: 0; pointer-events: none; transition: opacity 150ms var(--ease-snap); }
+.el-icon:active { transform: scale(.97); }
+.el-icon .app-icon { width: 30px; height: 30px; border-radius: 7px; box-shadow: inset 0 .5px 0 rgba(255,255,255,.5), 0 1px 2px rgba(0,0,0,.18); }
+.el-icon .app-icon svg { filter: none; }
+.el-icon[aria-pressed="true"]::after { opacity: 1; }
+.el-name { font-size: 13px; font-weight: 600; line-height: 18px; padding: 6px 0; text-overflow: ellipsis; }
+.el-count { font-size: 12px; font-weight: 500; color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.el-row .dt-minus:disabled { opacity: .35; background: var(--dt-minus); color: var(--text-1); }
+.el-add { grid-template-columns: 30px minmax(0, 1fr); }
+.el-add__icon { display: grid; place-items: center; font-size: 22px; color: var(--panel-text-2); }
+.el-add__icon .ic { stroke-width: 1.6; }
+.el-add__input { font-size: 13px; line-height: 18px; padding: 6px 0; }
+
+/* colour: round swatches, like the accent colour row in System Settings */
+.el-colours { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 2px 0 0; }   /* spans the full width */
+.el-sw {
+  --c: var(--sys-blue);
+  width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center;
+  transition: transform 140ms var(--ease-snap);
+}
+.el-sw__dot {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center;
+  color: #fff; font-size: 14px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 82%, #fff), var(--c));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 0 0 .5px rgba(0,0,0,.14);
+  position: relative;
+}
+/* the chosen swatch's two rings fade in with opacity (not an animated box-shadow) */
+.el-sw__dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 2px var(--dt-glass-solid, rgba(255,255,255,.9)), 0 0 0 4px var(--text-1); opacity: 0; pointer-events: none; transition: opacity 150ms var(--ease-snap); }
+.el-sw[aria-pressed="true"] .el-sw__dot::after { opacity: 1; }
+.el-sw:active { transform: scale(.97); }
+.el-sw .ic { stroke-width: 2.8; opacity: 0; transition: opacity 150ms var(--ease-snap); filter: drop-shadow(0 .5px .5px rgba(0,0,0,.3)); }
+.el-sw[aria-pressed="true"] .el-sw__dot { box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
+.el-sw[aria-pressed="true"] .ic { opacity: 1; }
+@media (prefers-color-scheme: dark) {
+  .el-sw[aria-pressed="true"] .el-sw__dot { box-shadow: inset 0 1px 0 rgba(255,255,255,.25); }
+  .el-sw__dot::after { box-shadow: 0 0 0 2px rgba(30, 30, 34, .9), 0 0 0 4px var(--text-1); }
+}
+
+/* Completed: Control Center pill toggles (ref 13 Wi-Fi / Focus pills) on the sheet's blue tiles */
+.el-ctl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.el-pill {
+  display: flex; align-items: center; gap: 10px;
+  min-width: 0; height: 44px;   /* the same capsule as the List pills */
+  padding: 0 14px 0 6px;
+  border-radius: 22px;
+  text-align: left;
+  color: var(--dt-on-tile);
+  --text-1: var(--dt-on-tile);
+  --panel-text-2: var(--dt-on-tile-2);
+  background: var(--dt-tile);
+  box-shadow: var(--dt-tile-rim);
+  transition: transform 140ms var(--ease-snap), background-color 150ms var(--ease-snap);
+}
+.el-pill:hover:not(:disabled) { background: var(--dt-tile-hover); }
+.el-pill:active:not(:disabled) { transform: scale(.97); }
+.el-pill:disabled { opacity: .55; }
+.el-pill__icon {
+  width: 32px; height: 32px; flex: none;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  font-size: 16px;
+  background: rgba(255, 255, 255, .20);
+  box-shadow: inset 0 .5px 0 rgba(255,255,255,.35);
+  transition: background-color 180ms var(--ease-snap), color 180ms var(--ease-snap);
+}
+.el-pill__icon .ic { stroke-width: 2.1; }
+.el-pill[aria-pressed="true"] .el-pill__icon { background: #fff; color: var(--accent-fill); }
+.el-pill__text { min-width: 0; }
+.el-pill__title { display: block; font-size: 13px; font-weight: 600; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.el-pill__sub { display: block; margin-top: 1px; font-size: 12px; line-height: 15px; color: var(--panel-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.el-note { margin: 10px 0 0; font-size: 12px; line-height: 16px; color: var(--panel-text-2); }
+.el-hint { min-width: 0; font-size: 12px; color: var(--dt-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* "Clear" on the main sheet's Completed section */
+.section { position: relative; }
+.section__act {
+  position: absolute; top: 10px; right: 10px;
+  height: 24px; padding: 0 11px; border-radius: 12px;
+  font-size: 12px; font-weight: 500;
+  color: var(--text-1);
+  background: var(--chip-bg);
+  box-shadow: inset 0 0 0 .5px var(--sep);
+  transition: transform 140ms var(--ease-snap), background-color 150ms var(--ease-snap);
+}
+.section__act:hover { background: var(--chip-hover); }
+.section__act:active { transform: scale(.97); }
+.banner.is-error .banner__title { color: var(--dt-red); }
+
+/* macOS alert: app icon, bold title, small message, two capsule buttons side by side */
+.al {
+  position: fixed; inset: 0; margin: auto;
+  width: min(280px, calc(100vw - 32px)); height: fit-content; max-height: calc(100dvh - 32px);
+  padding: 0; border: 0; background: none; overflow: visible;
+  color: var(--text-1);
+}
+.al::backdrop { background: rgba(12, 30, 70, .14); opacity: 0; transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+.al.is-in::backdrop { opacity: 1; }
+@media (prefers-color-scheme: dark) { .al::backdrop { background: rgba(0, 0, 0, .32); } }
+.al__glass {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 20px 16px 16px;
+  border-radius: 26px;
+  background: var(--panel-bg);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  backdrop-filter: blur(40px) saturate(180%);
+  box-shadow: var(--panel-shadow), var(--panel-rim);
+  opacity: 0; transform: scale(.96);
+  transition: opacity 260ms var(--ease-sheet), transform 260ms var(--ease-sheet);
+}
+.al.is-in .al__glass { opacity: 1; transform: none; filter: none; }
+.al.is-out .al__glass { transition-duration: 160ms; }
+.al .app-icon { width: 56px; height: 56px; border-radius: 13px; margin-bottom: 12px; }
+.al .app-icon svg { filter: none; }
+.al__title { margin: 0; font-size: 13px; font-weight: 700; line-height: 16px; overflow-wrap: anywhere; }
+.al__body { margin: 6px 0 0; font-size: 12px; line-height: 16px; color: var(--panel-text-2); overflow-wrap: anywhere; }
+.al__btns { display: flex; gap: 8px; width: 100%; margin-top: 16px; }
+.al__btn {
+  flex: 1; min-width: 0; height: 30px; padding: 0 12px; border-radius: 15px;
+  font-size: 13px; font-weight: 500; white-space: nowrap;
+  background: var(--chip-bg);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.30), inset 0 0 0 .5px var(--sep);
+  transition: transform 140ms var(--ease-snap), background-color 150ms var(--ease-snap);
+}
+.al__btn:hover { background: var(--chip-hover); }
+.al__btn:active { transform: scale(.97); }
+.al__btn--ok { font-weight: 600; background: var(--accent-fill); color: var(--on-accent); box-shadow: inset 0 1px 0 rgba(255,255,255,.28); }
+.al__btn--ok:hover { background: color-mix(in srgb, var(--accent-fill) 90%, #000); }
+.al__btn--danger { background: var(--danger-fill); }
+.al__btn--danger:hover { background: color-mix(in srgb, var(--danger-fill) 90%, #000); }
+
+/* the Dock's context menu (right-click, Control-click, long-press, or Shift+F10 on a focused icon) */
+.menu {
+  position: fixed; z-index: 60;
+  min-width: 196px; max-width: calc(100vw - 16px);
+  padding: 5px;
+  border-radius: 13px;
+  font-size: 13px;
+  color: var(--text-1);
+  background: var(--panel-bg);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
+  box-shadow: var(--panel-shadow), var(--panel-rim);
+  transform-origin: 50% 100%;
+}
+.menu[hidden] { display: none; }
+.menu:focus { outline: 0; }
+.menu__item {
+  display: flex; align-items: center; gap: 4px;
+  width: 100%; height: 24px;
+  padding: 0 12px 0 6px;
+  border-radius: 8px;   /* concentric: 13px menu less 5px padding */
+  text-align: left; white-space: nowrap;
+}
+.menu__check { width: 16px; flex: none; display: grid; place-items: center; font-size: 13px; }
+.menu__check .ic { stroke-width: 2.4; }
+.menu__item:not(:disabled):hover, .menu__item:focus { outline: 0; background: var(--accent-fill); color: var(--on-accent); }
+.menu__item:disabled { color: var(--text-3); }
+.menu__sep { height: .5px; margin: 5px 10px; background: var(--sep); }
+.dock { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.dock__item.is-menu .dock__btn { transform: translateY(-4px); }
+.dock__item.is-menu .app-icon, .dock__item.is-menu .trash { filter: brightness(.82); }
+.dock__item.is-menu .dock__label { opacity: 0; }
+
+/* the Dock fits however many lists there are (--dock-n is set from the list count) */
+.dock .app-icon, .dock .trash { width: min(54px, calc((100vw - 40px) / var(--dock-n, 8) - 8px)); height: auto; aspect-ratio: 1; }
+
+/* phones and touch: 44px targets */
+@media (max-width: 640px), (pointer: coarse) {
+  .el-row, .el-add { min-height: 48px; }
+  .el-name, .el-add__input { height: 44px; padding-block: 0; }
+  .al__btn { height: 44px; border-radius: 22px; }
+  .menu__item { height: 44px; font-size: 15px; }
+  /* Clear: a 44px-tall button, its 28px pill drawn inside; the heading gets 4px more room so row one isn't crowded */
+  .section__act { top: 0; height: 44px; padding: 0 14px; border-radius: 22px; background: none; box-shadow: none; isolation: isolate; }
+  .section__act::before { content: ""; position: absolute; inset: 8px 0; z-index: -1; border-radius: 14px; background: var(--chip-bg); box-shadow: inset 0 0 0 .5px var(--sep); transition: background-color 150ms var(--ease-snap); }
+  .section__act:hover { background: none; }
+  .section__act:hover::before { background: var(--chip-hover); }
+  .section:has(> .section__act) > .section__head { margin-bottom: 14px; }
+  /* swatches: 44px buttons around the 28px dot */
+  .el-colours { display: grid; grid-template-columns: repeat(5, 44px); justify-content: space-between; gap: 4px 0; padding: 0; margin: 0 -8px; }   /* two even rows of five */
+  .el-sw { width: 44px; height: 44px; }
+  /* list icon: a 44px hit area around the 30px icon, inside the 48px row */
+  .el-icon::before { content: ""; position: absolute; inset: calc((100% - 44px) / 2); }
+}
+@media (max-width: 640px) {
+  /* Edit Lists: a 44px-tall button, its 28px glass pill drawn inside */
+  .cc-edit { height: 44px; margin-top: -4px; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; isolation: isolate; }
+  .cc-edit::before { content: ""; position: absolute; inset: 8px 0; z-index: -1; border-radius: 14px; background: var(--cc-bg); -webkit-backdrop-filter: var(--cc-blur); backdrop-filter: var(--cc-blur); box-shadow: inset 0 0 0 1px rgba(255,255,255,.55); }
+  .cc-edit { position: relative; }
+  .dock .app-icon, .dock .trash { width: min(36px, calc((100vw - 32px) / var(--dock-n, 8) - 4px)); }
+  .el-ctl { grid-template-columns: minmax(0, 1fr); }
+  .el-hint { white-space: normal; }
+}
+@media (pointer: coarse) {
+  .el-name, .el-add__input { font-size: 16px; line-height: 21px; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .al__glass, .menu { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(246, 246, 248, .98); }
+}
+@media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: dark) {
+  .al__glass, .menu { background: rgba(40, 40, 44, .98); }
+}
+@media (prefers-reduced-transparency: reduce) and (max-width: 640px) {
+  .cc-edit { background: none; }
+  .cc-edit::before { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(30, 74, 168); }
+}
+@media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: dark) and (max-width: 640px) {
+  .cc-edit::before { background: rgba(48, 48, 56, .96); }
+}
+/* Backup buttons stay grouped on the left at every width (Priority in Details keeps its own layout) */
+.dt-pri.el-backup { justify-content: flex-start; padding: 0; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .al__glass, .menu { background: rgba(246, 246, 248, .98); }
+  @media (prefers-color-scheme: dark) { .al__glass, .menu { background: rgba(40, 40, 44, .98); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .al__glass { transform: none; filter: none; }
+}
+/* reduced motion: the check fades in with the fill (no full-strength check on frame one); presses don't scale */
+@media (prefers-reduced-motion: reduce) {
+  .tick__check { opacity: 0; }
+  :is(.tick, .tile__tick, .cc-next__tick):is(.is-done, .is-ticking) .tick__check { opacity: 1; }
+  :is(.roundbtn, .tile, .tick, .tile__tick, .cc-next__tick, .pillbtn, .cc-mod, .chip, .spot-hit, .banner__undo, .dt-pill, .dt-round, .dt-list,
+      .dt-minus, .dt-cal__nav, .dt-cal__day, .dt__delete, .dt__done, .el-icon, .el-sw, .el-pill, .section__act, .al__btn):active { transform: none !important; }
+}
+
+/* ============================================================
+   Phone actions (B4): swipe a row right for Done, left for Move
+   and Delete; touch and hold to drag it. The row's content
+   slides and the action colour fills the gap it leaves.
+   ============================================================ */
+:root {
+  --swipe-done: color-mix(in srgb, var(--sys-green) 64%, #000);    /* white label: 5.0:1 light, 4.6:1 dark */
+  --swipe-move: color-mix(in srgb, var(--sys-indigo) 72%, #000);   /* 8.9:1 light, 5.1:1 dark */
+  --swipe-delete: var(--danger-fill);                              /* 5.7:1 light, 6.0:1 dark */
+}
+.pane__scroll .row.task { touch-action: pan-y; }   /* sideways moves reach the page; up and down still scroll */
+.pane__scroll .task { -webkit-touch-callout: none; }
+/* (not tied to .task, so the fading copy of a row ticked by a swipe keeps its slid-open look) */
+.row.is-swiped { position: relative; overflow: hidden; }
+.row.is-swiped:hover { background: none; }
+.row.is-swiped > :not(.swipe) { transform: translateX(var(--sx, 0px)); transition: none; }   /* tick and (i) drop their press transition so the row moves as one */
+.swipe { position: absolute; inset: 0; pointer-events: none; }
+.swipe__side { position: absolute; top: 0; bottom: 0; width: 0; overflow: hidden; pointer-events: auto; }
+.swipe__side--lead { left: 0; }
+.swipe__side--trail { right: 0; }
+.swipe__btn { position: absolute; top: 0; bottom: 0; color: #fff; font-size: 13px; font-weight: 600; line-height: 16px; }
+.swipe__btn--done { inset: 0; background: var(--swipe-done); }
+.swipe__btn--delete { inset: 0; background: var(--swipe-delete); }
+.swipe__btn--move { left: 0; width: 50%; z-index: 1; background: var(--swipe-move); transform-origin: 0 50%;
+  transition: transform 200ms var(--ease-snap), opacity 200ms var(--ease-snap); }
+.swipe__lab { position: absolute; top: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; white-space: nowrap; }
+.swipe__lab .ic { font-size: 17px; stroke-width: 2; }
+/* resting: Done keeps to the outer edge, Move and Delete share the gap */
+.swipe__btn--done .swipe__lab { left: 0; width: min(76px, 100%); }
+.swipe__btn--move .swipe__lab { left: 0; right: 0; }
+.swipe__btn--delete .swipe__lab { left: 50%; right: 0; }
+/* armed (let go now and it happens): the action takes the whole gap and its label rides next to the row */
+.swipe__side--lead.is-armed .swipe__lab { left: auto; right: 0; }
+.swipe__side--trail.is-armed .swipe__btn--move { transform: scaleX(0); opacity: 0; }
+.swipe__side--trail.is-armed .swipe__btn--delete .swipe__lab { left: 0; right: auto; width: min(72px, 100%); }
+@media (prefers-reduced-motion: reduce) {
+  .swipe__btn--move { transition: opacity 150ms linear; }
+  .swipe__side--trail.is-armed .swipe__btn--move { transform: none; }
+}
+
+/* ============================================================
+   Main screen on phones and touch: 44x44 hit areas (the Details
+   and Edit Lists approach). Small glyphs keep their size; the hit
+   area grows around them and never reaches a neighbour's.
+   ============================================================ */
+@media (max-width: 640px), (pointer: coarse) {
+  .roundbtn { position: relative; }
+  .tick::before, .roundbtn::before, .tile__tick::before, .cc-next__tick::before {
+    content: ""; position: absolute; inset: calc((100% - 44px) / 2);
+  }
+  .navrow { height: 44px; }
+  .spot__input { height: 44px; }
+  /* search: a 44px-tall field, its 36px pill drawn inside */
+  .search { position: relative; height: 44px; margin-bottom: 6px; background: none; box-shadow: none; isolation: isolate; }
+  .search::before { content: ""; position: absolute; inset: 4px 0; z-index: -1; border-radius: 18px; background: var(--field-bg); box-shadow: inset 0 0 0 .5px var(--sep), 0 .5px 1px rgba(0,0,0,.04); }
+  .search .ic { font-size: 16px; }
+  /* add panel: the add row and each chip are 44px tall; chips draw a 32px pill inside, rows stack without overlap */
+  .spot-hit { height: 44px; }
+  .chips { gap: 0 6px; }
+  .chips .chip, .chips .chip:hover, .chips .chip[aria-pressed="true"] { background: none; }
+  .chip { position: relative; height: 44px; isolation: isolate; }
+  .chip::before { content: ""; position: absolute; inset: 6px 0; z-index: -1; border-radius: 16px; background: var(--chip-bg); transition: background-color 150ms var(--ease-snap); }
+  .chip:hover::before { background: var(--chip-hover); }
+  .chip[aria-pressed="true"]::before { background: var(--accent-fill); }
+  /* New Task and Undo: 28px pills with a 44px hit area */
+  .pillbtn, .banner__undo { position: relative; }
+  .pillbtn::before, .banner__undo::before { content: ""; position: absolute; inset: -8px 0; }
+}
+@media (max-width: 640px) {
+  /* Dock: each item gets a 44px-wide slot (narrower only when there are too many lists to fit), the icon sits inside */
+  .dock { gap: 0; padding-inline: 3px; }
+  .dock__item { --hit: min(44px, calc((100vw - 32px) / var(--dock-n, 8))); width: var(--hit); display: flex; justify-content: center; }
+  .dock__btn::before { content: ""; position: absolute; left: 50%; top: 50%; width: var(--hit); height: 44px; transform: translate(-50%, -50%); }
+  .dock .app-icon, .dock .trash { width: min(36px, calc(var(--hit) - 6px)); }
+}
+/* phones and touch: 16px text so the page doesn't zoom when a field takes focus */
+@media (max-width: 640px), (pointer: coarse) {
+  .search__input, .chip-date__input { font-size: 16px; }
+}
+/* ================= Spending: additions to the Tahoe starter ================= */
+.phead { display: flex; align-items: baseline; gap: 10px; padding: 18px 22px 12px; border-bottom: .5px solid var(--sep); }
+.phead__title { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.phead__sub { font-size: 13px; color: var(--text-2); white-space: nowrap; }
+.phead__total { margin-left: auto; font-size: 22px; font-weight: 600; letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.row.pay, .row.cat { grid-template-columns: 28px minmax(0, 1fr) auto; }
+.row.cat { cursor: pointer; min-height: 52px; }
+.row.cat:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: -2px; }
+.row .sq { justify-self: center; }
+.amt { padding-left: 8px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.amt small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--text-2); }
+.bar { height: 6px; margin-top: 6px; border-radius: 3px; background: var(--sel); overflow: hidden; }
+.bar__fill { height: 100%; border-radius: 3px; background: var(--c, var(--accent)); }
+.row.pay .row__title { font-weight: 400; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.empty { padding: 40px 20px; text-align: center; font-size: 14px; color: var(--text-2); }
+.navhead { margin: 14px 0 4px 10px; font-size: 11px; font-weight: 600; color: var(--text-2); }
+.side { overflow: auto; scrollbar-width: none; }
+
+/* Control Center tiles */
+.cc-kicker { font-size: 11px; font-weight: 600; letter-spacing: .01em; color: var(--cc-text-2); }
+.cc-big { margin-top: 6px; font-size: 27px; font-weight: 600; letter-spacing: -.02em; line-height: 1; font-variant-numeric: tabular-nums; }
+.cc-weeks { grid-column: 1 / -1; grid-row: span 2; border-radius: 30px; padding: 13px 16px 11px; display: flex; flex-direction: column; }
+.cc-weeks:active { transform: none; }
+.cc-weeks__bars { flex: 1; min-height: 0; display: flex; align-items: flex-end; gap: 10px; margin-top: 6px; }
+.wk { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; min-width: 0; }
+.wk__bar { width: 100%; min-height: 3px; border-radius: 6px; background: var(--cc-track); }
+.wk.is-now .wk__bar { background: var(--cc-on); }
+.wk__val { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.wk__lab { font-size: 10px; font-weight: 500; color: var(--cc-text-2); white-space: nowrap; }
+.cc-pill.cc-wide { grid-column: 1 / -1; }
+.cc-round__txt { font-size: 13px; font-weight: 600; letter-spacing: -.01em; }
+
+/* Dock glyphs */
+.app-icon--over { --c: #007aff; }
+.app-icon--pays { --c: #34c759; }
+.app-icon--girl { --c: #ff2d55; }
+.app-icon--home { --c: #8e8e93; }
+.app-icon .g-stroke { fill: none; stroke: url(#glyphLight); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Sign in (same panel as Home) */
+.signin {
+  width: min(360px, calc(100vw - 32px)); padding: 22px; border: 0; border-radius: 26px; color: var(--text-1);
+  background: var(--signin-bg, rgba(246, 246, 248, .86));
+  -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .28), inset 0 0 0 .5px rgba(255, 255, 255, .5);
+}
+@media (prefers-color-scheme: dark) { .signin { --signin-bg: rgba(40, 40, 44, .82); } }
+.signin::backdrop { background: rgba(0, 24, 70, .16); }
+.signin[open] { animation: signin-in 240ms var(--ease-sheet); }
+@keyframes signin-in { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+.signin__title { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
+.signin__lede { margin: 6px 0 16px; font-size: 14px; line-height: 1.35; color: var(--text-2); }
+.signin__field { display: block; margin-bottom: 10px; }
+.signin__field input {
+  width: 100%; height: 44px; padding: 0 12px; border: 0; border-radius: 12px; font: inherit; font-size: 16px; color: var(--text-1);
+  background: var(--sel); box-shadow: inset 0 0 0 .5px var(--sep);
+}
+.signin__field input:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: 1px; }
+.signin__error { min-height: 20px; margin: 2px 0 8px; font-size: 14px; font-weight: 500; color: var(--red-text); }
+.signin__row { display: flex; gap: 10px; }
+.signin__btn { flex: 1; height: 44px; border-radius: 12px; font-size: 15px; font-weight: 500; color: var(--text-1); background: var(--sel); }
+.signin__btn--primary { color: #fff; background: color-mix(in srgb, var(--accent) 70%, #000); }
+.signin__btn:disabled { opacity: .6; }
+.signin__btn:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: 2px; }
+.signin__who { margin: 0 0 16px; font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
+@media (prefers-reduced-transparency: reduce) { .signin { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(246, 246, 248, .97); } }
+@media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: dark) { .signin { background: rgba(40, 40, 44, .97); } }
+@media (prefers-reduced-motion: reduce) { .signin[open] { animation: none; } }
+</style>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="glyphLight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"></stop><stop offset="1" stop-color="#e3e9f4"></stop></linearGradient>
+    <linearGradient id="binGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".92"></stop><stop offset=".55" stop-color="#eef2f8" stop-opacity=".7"></stop><stop offset="1" stop-color="#cfd8e6" stop-opacity=".8"></stop></linearGradient>
+  </defs>
+  <symbol id="i-tray" viewBox="0 0 24 24"><path d="M4 13h4.2l1.4 2.4h4.8l1.4-2.4H20"></path><path d="M6.6 5.5h10.8L20 13v4.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V13z"></path></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3"></rect><path d="M4 10h16M8.5 3.5v3M15.5 3.5v3"></path><rect x="8" y="13" width="3.4" height="3.2" rx=".8" fill="currentColor" stroke="none"></rect></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"></circle><path d="M12 7.5V12l3 2"></path></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2 8.8-9.4"></path></symbol>
+  <symbol id="i-cap" viewBox="0 0 24 24"><path d="M2.8 9.6L12 5.2l9.2 4.4L12 14z"></path><path d="M6.6 11.6v3.9c0 1.4 2.5 2.9 5.4 2.9s5.4-1.5 5.4-2.9v-3.9"></path><path d="M21.2 9.6v4.6"></path></symbol>
+  <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.6"></circle><path d="M5 19.6c.9-3.6 3.6-5.5 7-5.5s6.1 1.9 7 5.5"></path></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.6 7.4a2 2 0 0 1 2-2h3.7l2 2.1h7.1a2 2 0 0 1 2 2v8.1a2 2 0 0 1-2 2H5.6a2 2 0 0 1-2-2z"></path></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8.8" r="3"></circle><path d="M3.4 18.6c.6-3 2.9-4.7 5.6-4.7s5 1.7 5.6 4.7"></path><circle cx="16.6" cy="8" r="2.4"></circle><path d="M15.8 13.2c2.6-.3 4.5 1.2 5.1 4"></path></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5.6 8.4h12.8l-1 11.1H6.6z"></path><path d="M9 8.4V7a3 3 0 0 1 6 0v1.4"></path></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"></circle><path d="M15 15l4.8 4.8"></path></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"></path></symbol>
+  <symbol id="i-plus-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"></circle><path d="M12 8v8M8 12h8"></path></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><path d="M12 11v6"></path><circle cx="12" cy="7.4" r="1.1" fill="currentColor" stroke="none"></circle></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="6.5" cy="12" r="1.5" fill="currentColor" stroke="none"></circle><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"></circle><circle cx="17.5" cy="12" r="1.5" fill="currentColor" stroke="none"></circle></symbol>
+  <symbol id="i-import" viewBox="0 0 24 24"><path d="M12 4v10M8 10.2l4 4 4-4"></path><path d="M4.5 14.5v3a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"></path></symbol>
+  <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 14.5V3.8M8 7.6l4-3.8 4 3.8"></path><path d="M8.2 10.5H7a2.4 2.4 0 0 0-2.4 2.4v4.7A2.4 2.4 0 0 0 7 20h10a2.4 2.4 0 0 0 2.4-2.4v-4.7A2.4 2.4 0 0 0 17 10.5h-1.2"></path></symbol>
+  <symbol id="i-grip" viewBox="0 0 24 24"><path d="M6 8h12M6 12h12M6 16h12"></path></symbol>
+  <symbol id="i-bang" viewBox="0 0 24 24"><path d="M9.2 5v8.6M14.8 5v8.6"></path><circle cx="9.2" cy="18" r="1.3" fill="currentColor" stroke="none"></circle><circle cx="14.8" cy="18" r="1.3" fill="currentColor" stroke="none"></circle></symbol>
+  <symbol id="i-stack" viewBox="0 0 24 24"><path d="M4 8.2l8-4 8 4-8 4z"></path><path d="M4 12.2l8 4 8-4"></path><path d="M4 16.2l8 4 8-4"></path></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.6"></circle><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6L18 18M6 18l1.4-1.4M16.6 7.4L18 6"></path></symbol>
+  <symbol id="i-checklist" viewBox="0 0 24 24"><path d="M4 7l1.6 1.6L8.6 5.4M4 13.4l1.6 1.6 3-3.2"></path><path d="M11.5 7h8.5M11.5 13.5h8.5M11.5 19h8.5"></path><circle cx="5.8" cy="19" r="1" fill="currentColor" stroke="none"></circle></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6.5 12h11"></path></symbol>
+  <symbol id="i-bang1" viewBox="0 0 24 24"><path d="M12 5v8.6"></path><circle cx="12" cy="18" r="1.3" fill="currentColor" stroke="none"></circle></symbol>
+  <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="M14.5 6.5L9 12l5.5 5.5"></path></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="M9.5 6.5L15 12l-5.5 5.5"></path></symbol>
+  <symbol id="i-bin" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V5.2h5V7M6.5 7l.9 11.6a1.6 1.6 0 0 0 1.6 1.4h6a1.6 1.6 0 0 0 1.6-1.4L17.5 7M10 10.5v6M14 10.5v6"></path></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z"></path><path d="M10 20a2 2 0 0 0 4 0"></path></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 19v-7M12 19V5M19 19v-10"></path></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"></path></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 19.5S4.5 15 4.5 9.6A4.1 4.1 0 0 1 12 7.3a4.1 4.1 0 0 1 7.5 2.3c0 5.4-7.5 9.9-7.5 9.9z"></path></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 16.5v-3l1.6-4.6A1.6 1.6 0 0 1 8.1 7.8h7.8a1.6 1.6 0 0 1 1.5 1.1L19 13.5v3"></path><path d="M4 16.5h16M6 12.6h12"></path><path d="M7.5 16.5v2M16.5 16.5v2"></path></symbol>
+  <symbol id="i-cup" viewBox="0 0 24 24"><path d="M6 9.5h10v4.5a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4z"></path><path d="M16 11h1.5a2 2 0 0 1 0 4H16"></path><path d="M9 5v2M12.5 5v2"></path></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M18.5 14.2A7.5 7.5 0 0 1 9.8 5.5a7.5 7.5 0 1 0 8.7 8.7z"></path></symbol>
+  <symbol id="i-fork" viewBox="0 0 24 24"><path d="M8 4v16M6 4v5a2 2 0 0 0 4 0V4"></path><path d="M16 20v-7c-1.5-.5-2.5-2-2.5-4.500S14.500 4 16 4z"></path></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M4.5 8.5 12 4.5l7.5 4v7L12 19.5l-7.5-4z"></path><path d="M4.5 8.5 12 12.5l7.5-4M12 12.5v7"></path></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M6 11a6 6 0 0 1 10.6-3.200L18 9.500M18 13a6 6 0 0 1-10.600 3.200L6 14.500"></path><path d="M18 5.500v4h-4M6 18.500v-4h4"></path></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="4.5" y="9" width="15" height="4" rx="1"></rect><path d="M6 13v6.500h12V13M12 9v10.500"></path><path d="M12 9S10 4.500 8 5.500 9 9 12 9zM12 9s2-4.500 4-3.500S15 9 12 9z"></path></symbol>
+  <symbol id="i-dice" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3.500"></rect><circle cx="9" cy="9" r="1.200" fill="currentColor" stroke="none"></circle><circle cx="15" cy="15" r="1.200" fill="currentColor" stroke="none"></circle><circle cx="12" cy="12" r="1.200" fill="currentColor" stroke="none"></circle></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5.500 18.500c0-7.500 4.500-12 13-13 0 8.500-4.500 13-13 13z"></path><path d="M5.500 18.500 12.500 11.500"></path></symbol>
+  <symbol id="i-wash" viewBox="0 0 24 24"><rect x="5.500" y="4" width="13" height="16" rx="2.500"></rect><circle cx="12" cy="13.500" r="3.500"></circle><path d="M8.200 7h2"></path></symbol>
+  <symbol id="i-shirt" viewBox="0 0 24 24"><path d="M9 4.500 4.500 7.500l2 3.500 1.500-1v9.500h8V10l1.500 1 2-3.500L15 4.500a3 3 0 0 1-6 0z"></path></symbol>
+  <symbol id="i-cookie" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.500"></circle><circle cx="9.500" cy="10" r="1" fill="currentColor" stroke="none"></circle><circle cx="14.500" cy="9.500" r="1" fill="currentColor" stroke="none"></circle><circle cx="13" cy="14.500" r="1" fill="currentColor" stroke="none"></circle><circle cx="9" cy="14" r="1" fill="currentColor" stroke="none"></circle></symbol>
+</svg>
+
+<div class="wallpaper" aria-hidden="true">
+  <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="wpSky" x1="0" y1="0" x2=".2" y2="1">
+        <stop offset="0" class="wp-s1"></stop>
+        <stop offset=".28" class="wp-s2"></stop>
+        <stop offset=".50" class="wp-s3"></stop>
+        <stop offset="1" class="wp-s4"></stop>
+      </linearGradient>
+      <linearGradient id="wpBody" x1=".18" y1=".05" x2=".72" y2="1">
+        <stop offset="0" class="wp-b0"></stop>
+        <stop offset=".12" class="wp-b1"></stop>
+        <stop offset=".30" class="wp-b2"></stop>
+        <stop offset=".62" class="wp-b3"></stop>
+        <stop offset="1" class="wp-b4"></stop>
+      </linearGradient>
+      <filter id="blurXL" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="60"></feGaussianBlur></filter>
+      <filter id="blurL" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="34"></feGaussianBlur></filter>
+      <filter id="blurM" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16"></feGaussianBlur></filter>
+      <filter id="blurS" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter>
+      <filter id="blurXS" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.1"></feGaussianBlur></filter>
+      <clipPath id="wpWaveClip"><path d="M-40 790 C 230 610, 520 330, 800 175 C 960 88, 1080 34, 1220 -20 L 1500 -20 L 1500 940 L -40 940 Z"></path></clipPath>
+    </defs>
+
+    <!-- sky: blue-grey top, warm beige middle -->
+    <rect width="1440" height="900" fill="url(#wpSky)"></rect>
+    <!-- the blue fold on the left, above the main crest -->
+    <path class="wp-fold" filter="url(#blurL)" opacity=".9" d="M-80 530 C 90 490, 300 510, 480 610 C 360 680, 160 700, -80 740 Z"></path>
+    <path class="wp-fold-hi" filter="url(#blurM)" opacity=".7" d="M-60 512 C 120 478, 270 492, 420 562 C 300 576, 120 578, -60 598 Z"></path>
+
+    <!-- the main wave body -->
+    <g clip-path="url(#wpWaveClip)">
+      <rect width="1440" height="900" fill="url(#wpBody)"></rect>
+      <ellipse class="wp-core" filter="url(#blurXL)" opacity=".75" cx="1040" cy="560" rx="420" ry="150" transform="rotate(-26 1040 560)"></ellipse>
+      <ellipse class="wp-glow" filter="url(#blurXL)" opacity=".75" cx="720" cy="800" rx="420" ry="140" transform="rotate(-14 720 800)"></ellipse>
+      <ellipse class="wp-haze" filter="url(#blurXL)" opacity=".9" cx="1420" cy="860" rx="300" ry="230"></ellipse>
+      <!-- ribbons inside the curl -->
+      <path class="wp-streak" filter="url(#blurM)" opacity=".55" stroke-width="46" d="M360 760 C 600 560, 860 360, 1260 250"></path>
+      <path class="wp-streak" filter="url(#blurS)" opacity=".45" stroke-width="10" d="M230 820 C 480 620, 760 420, 1140 300 C 1260 262, 1360 250, 1480 250"></path>
+      <path class="wp-streak" filter="url(#blurS)" opacity=".35" stroke-width="7" d="M520 820 C 760 640, 1000 520, 1480 430"></path>
+      <!-- the translucent lip just under the crest -->
+      <path class="wp-lip" filter="url(#blurM)" opacity=".6" stroke-width="44" d="M-40 818 C 230 638, 520 358, 800 203 C 960 116, 1080 62, 1240 8"></path>
+      <path class="wp-crest" filter="url(#blurS)" opacity=".42" stroke-width="4" d="M-30 822 C 240 642, 530 362, 810 206 C 970 118, 1090 64, 1240 11"></path>
+      <path class="wp-crest" filter="url(#blurS)" opacity=".28" stroke-width="3" d="M-20 860 C 250 676, 545 392, 822 236 C 982 146, 1100 92, 1250 40"></path>
+    </g>
+    <!-- the bright specular crest line -->
+    <path class="wp-crest" filter="url(#blurM)" opacity=".55" stroke-width="16" d="M-40 790 C 230 610, 520 330, 800 175 C 960 88, 1080 34, 1220 -20"></path>
+    <path class="wp-crest" filter="url(#blurXS)" opacity=".95" stroke-width="2.6" d="M-40 790 C 230 610, 520 330, 800 175 C 960 88, 1080 34, 1220 -20"></path>
+  </svg>
+</div>
+
+<main class="desktop">
+
+  <section class="sheet rim" aria-label="Spending">
+    <nav class="side" aria-label="Views">
+      <label class="search">
+        <svg class="ic"><use href="#i-search"></use></svg>
+        <span class="visually-hidden">Search payments</span>
+        <input class="search__input" type="search" placeholder="Search Payments" data-action="search">
+      </label>
+      <ul class="nav" data-nav="views">
+        <li><button class="navrow" data-view="overview" aria-current="page"><span class="sq" style="--c:#007aff"><svg class="ic"><use href="#i-chart"></use></svg></span><span class="navrow__label">Overview</span><span class="navrow__count" data-count="overview"></span></button></li>
+        <li><button class="navrow" data-view="payments"><span class="sq" style="--c:#34c759"><svg class="ic"><use href="#i-list"></use></svg></span><span class="navrow__label">All Payments</span><span class="navrow__count" data-count="payments"></span></button></li>
+      </ul>
+      <div class="navhead">Categories</div>
+      <ul class="nav" data-nav="cats"></ul>
+    </nav>
+
+    <div class="pane">
+      <header class="phead">
+        <h1 class="phead__title" data-field="title">Overview</h1>
+        <span class="phead__sub" data-field="sub"></span>
+        <span class="phead__total num" data-field="total"></span>
+      </header>
+      <div class="pane__scroll" data-field="list"><p class="empty">Loading</p></div>
+      <footer class="pane__foot">
+        <span class="pane__hint" data-field="hint"></span>
+        <button class="pillbtn" data-action="refresh">Refresh</button>
+      </footer>
+    </div>
+  </section>
+
+  <aside class="cc" aria-label="Control Center">
+    <section class="cc-mod rim cc-prog" aria-label="This week">
+      <div class="cc-kicker">This Week</div>
+      <div class="cc-big" data-tile="week">–</div>
+      <div class="cc-prog__title" data-tile="week-title">&nbsp;</div>
+      <div class="cc-prog__sub" data-tile="week-sub">&nbsp;</div>
+    </section>
+    <section class="cc-mod rim cc-prog" aria-label="This month">
+      <div class="cc-kicker" data-tile="month-name">This Month</div>
+      <div class="cc-big" data-tile="month">–</div>
+      <div class="cc-prog__title" data-tile="month-title">&nbsp;</div>
+      <div class="cc-prog__sub" data-tile="month-sub">&nbsp;</div>
+    </section>
+
+    <section class="cc-mod rim cc-weeks" aria-label="Week by week">
+      <div class="cc-kicker">Week by Week</div>
+      <div class="cc-weeks__bars" data-tile="weeks"></div>
+    </section>
+
+    <button class="cc-mod rim cc-pill cc-wide" data-view="cat:Girl" aria-label="Girl">
+      <span class="cc-pill__icon"><svg class="ic"><use href="#i-heart"></use></svg></span>
+      <span class="cc-pill__text"><span class="cc-pill__title" style="display:block" data-tile="girl">Girl</span><span class="cc-pill__sub" style="display:block" data-tile="girl-sub">&nbsp;</span></span>
+    </button>
+
+    <fieldset class="cc-sort" data-control="period">
+      <legend class="cc-sort__legend">Show payments from</legend>
+      <div class="cc-sort__item">
+        <button class="cc-mod rim cc-round" data-period="week" aria-pressed="false" aria-label="This week"><span class="cc-round__txt">7d</span></button>
+        <span class="cc-sort__label" aria-hidden="true">This Week</span>
+      </div>
+      <div class="cc-sort__item">
+        <button class="cc-mod rim cc-round" data-period="last" aria-pressed="false" aria-label="Last week"><span class="cc-round__txt">−7</span></button>
+        <span class="cc-sort__label" aria-hidden="true">Last Week</span>
+      </div>
+      <div class="cc-sort__item">
+        <button class="cc-mod rim cc-round" data-period="month" aria-pressed="false" aria-label="This month"><span class="cc-round__txt">Mo</span></button>
+        <span class="cc-sort__label" aria-hidden="true">Month</span>
+      </div>
+      <div class="cc-sort__item">
+        <button class="cc-mod rim cc-round is-on" data-period="all" aria-pressed="true" aria-label="Everything"><span class="cc-round__txt">All</span></button>
+        <span class="cc-sort__label" aria-hidden="true">Everything</span>
+      </div>
+    </fieldset>
+
+    <button class="cc-edit" data-action="account">Account</button>
+  </aside>
+</main>
+
+<ul class="dock" aria-label="Dock" style="--dock-n: 3;">
+  <li class="dock__item">
+    <button class="dock__btn" data-view="overview" aria-label="Overview"><span class="app-icon app-icon--over"><svg viewBox="0 0 40 40" aria-hidden="true"><rect class="g-sub" x="8" y="21" width="6" height="11" rx="2"></rect><rect class="g-main" x="17" y="14" width="6" height="18" rx="2"></rect><rect class="g-main" x="26" y="8" width="6" height="24" rx="2"></rect></svg></span></button>
+    <span class="dock__label">Overview</span>
+    <span class="dock__dot" aria-hidden="true"></span>
+  </li>
+  <li class="dock__item">
+    <button class="dock__btn" data-view="payments" aria-label="All Payments"><span class="app-icon app-icon--pays"><svg viewBox="0 0 40 40" aria-hidden="true"><rect class="g-main" x="7" y="10" width="26" height="5" rx="2.5"></rect><rect class="g-sub" x="7" y="18" width="26" height="5" rx="2.5"></rect><rect class="g-main" x="7" y="26" width="18" height="5" rx="2.5"></rect></svg></span></button>
+    <span class="dock__label">All Payments</span>
+  </li>
+  <li class="dock__item">
+    <button class="dock__btn" data-view="cat:Girl" aria-label="Girl"><span class="app-icon app-icon--girl"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="g-main" d="M20 32.5S7.5 25 7.5 16.4A6.9 6.9 0 0 1 20 12.6a6.9 6.9 0 0 1 12.5 3.8C32.500 25 20 32.5 20 32.5z"></path></svg></span></button>
+    <span class="dock__label">Girl</span>
+  </li>
+</ul>
+
+<dialog class="signin" id="signin" aria-labelledby="signin-title">
+  <form id="signin-form" data-panel="in" autocomplete="on">
+    <h2 class="signin__title" id="signin-title">Sign in</h2>
+    <p class="signin__lede">Uses the same account as the Planner. Your payments load only after you sign in.</p>
+    <label class="signin__field"><span class="visually-hidden">Email</span><input type="email" name="email" placeholder="Email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" required></label>
+    <label class="signin__field"><span class="visually-hidden">Password</span><input type="password" name="password" placeholder="Password" autocomplete="current-password" required></label>
+    <p class="signin__error" role="alert" data-field="signin-error"></p>
+    <div class="signin__row">
+      <button class="signin__btn signin__btn--primary" type="submit" data-field="signin-submit">Sign in</button>
+    </div>
+  </form>
+  <div data-panel="out" hidden>
+    <h2 class="signin__title">Account</h2>
+    <p class="signin__who">Signed in as <span data-field="who"></span></p>
+    <div class="signin__row">
+      <button class="signin__btn" type="button" data-act="close">Done</button>
+      <button class="signin__btn" type="button" data-act="signout">Sign out</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+/* Static glass. The wallpaper is drawn once into a canvas (no live SVG blur), and glass that sits still on it
+   (the task sheet, Control Center's labels and Edit Controls) gets its blurred backdrop baked into an image
+   at the same blur, so nothing re-blurs while the list scrolls. It looks the same; on a resize, a theme change,
+   the stacked layout or reduced transparency the live backdrop-filter is used instead. */
+const glass = (() => {
+  const wp = document.querySelector('.wallpaper'), svg = wp?.querySelector('svg');
+  if (!svg || !window.CanvasRenderingContext2D) return { refresh() {} };
+  const desk = matchMedia('(min-width: 1024px) and (min-height: 620px)');
+  const dark = matchMedia('(prefers-color-scheme: dark)');
+  const solid = matchMedia('(prefers-reduced-transparency: reduce)');
+  const canFilter = 'filter' in CanvasRenderingContext2D.prototype;
+  const SEL = '.sheet, .cc-sort__label, .cc-edit, .cc-mod, .dock';
+  const rasters = {};                 // 'light' | 'dark' -> canvas, kept for the session
+  let shown = null, job = 0, timer = 0;
+  const urls = new Map();
+
+  // the wallpaper SVG with its CSS colours written in, so it draws the same outside the page
+  function svgText() {
+    const copy = svg.cloneNode(true), src = svg.querySelectorAll('*'), dst = copy.querySelectorAll('*');
+    src.forEach((el, i) => {
+      if (!el.getAttribute('class')) return;
+      const cs = getComputedStyle(el), d = dst[i];
+      if (el.tagName === 'stop') d.setAttribute('stop-color', cs.stopColor);
+      else { d.setAttribute('fill', cs.fill); d.setAttribute('stroke', cs.stroke); }
+      d.removeAttribute('class');
+    });
+    return copy;
+  }
+  // big enough for this screen at this pixel density, so it is only ever scaled down (cover, centred = xMidYMid slice)
+  function rasterScale() {
+    const dpr = Math.min(devicePixelRatio || 1, 3);
+    const s = Math.max(screen.width, innerWidth) / 1440, t = Math.max(screen.height, innerHeight) / 900;
+    return Math.min(Math.max(s, t) * dpr, 4096 / 1440);
+  }
+  async function raster(scheme) {
+    const k = rasterScale();
+    if (rasters[scheme] && rasters[scheme]._k >= k - 0.01) return rasters[scheme];
+    const copy = svgText(), W = Math.round(1440 * k), H = Math.round(900 * k);
+    copy.setAttribute('width', W); copy.setAttribute('height', H);
+    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)], { type: 'image/svg+xml' }));
+    try {
+      const img = new Image(); img.src = url; await img.decode();
+      const c = document.createElement('canvas'); c.width = W; c.height = H; c._k = k;
+      c.className = 'wallpaper__raster'; c.setAttribute('aria-hidden', 'true');
+      c.getContext('2d').drawImage(img, 0, 0, W, H);
+      return (rasters[scheme] = c);
+    } finally { URL.revokeObjectURL(url); }
+  }
+  // where a CSS pixel of the viewport lands on the raster (object-fit: cover, centred)
+  function mapper(c) {
+    const s = Math.max(innerWidth / 1440, innerHeight / 900), ox = (innerWidth - 1440 * s) / 2, oy = (innerHeight - 900 * s) / 2, r = c._k / s;
+    return (x, y) => [(x - ox) * r, (y - oy) * r, r];
+  }
+  // backdrop-filter mirrors the backdrop at the element's edge; do the same so the edges match
+  function bakeOne(el, c, f) {
+    const b = el.getBoundingClientRect(), w = Math.round(b.width), h = Math.round(b.height);
+    if (!w || !h) return null;
+    const blur = +(/blur\(([\d.]+)px\)/.exec(f)?.[1] || 0), P = Math.ceil(blur * 3) + 2;
+    const map = mapper(c), [sx, sy, r] = map(b.left, b.top);
+    const src = document.createElement('canvas'); src.width = w + 2 * P; src.height = h + 2 * P;
+    const g = src.getContext('2d');
+    g.imageSmoothingQuality = 'high';
+    const piece = (dx, dy, fx, fy) => { g.save(); g.translate(P + dx, P + dy); g.scale(fx, fy); g.drawImage(c, sx, sy, w * r, h * r, 0, 0, w, h); g.restore(); };
+    piece(0, 0, 1, 1);
+    piece(0, 0, -1, 1); piece(2 * w, 0, -1, 1); piece(0, 0, 1, -1); piece(0, 2 * h, 1, -1);
+    piece(0, 0, -1, -1); piece(2 * w, 0, -1, -1); piece(0, 2 * h, -1, -1); piece(2 * w, 2 * h, -1, -1);
+    const out = document.createElement('canvas'); out.width = w; out.height = h;
+    const o = out.getContext('2d'); o.filter = f; o.drawImage(src, -P, -P);
+    return out;
+  }
+  const on = () => desk.matches && !solid.matches && canFilter;
+  // back to the live blur: always correct straight away, so dropping a bake never leaves a gap
+  function clear() { document.querySelectorAll('.is-baking, .is-baked').forEach(el => el.classList.remove('is-baking', 'is-baked')); }
+  async function refresh() {
+    const my = ++job, scheme = dark.matches ? 'dark' : 'light';
+    clear();
+    let c;
+    try { c = await raster(scheme); } catch { c = null; }
+    if (my !== job) return;
+    if (c && shown !== c) { shown?.remove(); wp.append(c); shown = c; }
+    wp.classList.toggle('is-raster', !!c);
+    if (!c || !on()) return;
+    await new Promise(requestAnimationFrame);
+    if (my !== job) return;
+    const els = [...document.querySelectorAll(SEL)], jobs = [];
+    for (const el of els) {
+      const f = getComputedStyle(el).backdropFilter;
+      if (!f || f === 'none') continue;
+      try {   // a browser that taints the canvas just keeps the live blur
+        const out = bakeOne(el, c, f);
+        if (out) jobs.push(new Promise(res => out.toBlob(bl => res([el, bl]))));
+      } catch { return; }
+    }
+    // decode every image before the page sees it, so the CSS background is ready on its first frame
+    const done = await Promise.all((await Promise.all(jobs)).map(async ([el, bl]) => {
+      if (!bl) return null;
+      const u = URL.createObjectURL(bl), img = new Image();
+      img.src = u;
+      try { await img.decode(); } catch { URL.revokeObjectURL(u); return null; }
+      return [el, u, img];
+    }));
+    const ready = done.filter(Boolean);
+    const drop = () => ready.forEach(([, u]) => URL.revokeObjectURL(u));
+    if (my !== job) return drop();
+    for (const [el, u, img] of ready) {
+      if (urls.has(el)) URL.revokeObjectURL(urls.get(el).u);
+      urls.set(el, { u, img });               // the decoded image stays referenced while it's on screen
+      el.style.setProperty('--baked', `url("${u}")`);
+      el.classList.add('is-baking');           // baked image over the live blur: same look either way
+    }
+    // let the baked layer paint (two frames), then switch the live blur off underneath it
+    await new Promise(requestAnimationFrame); await new Promise(requestAnimationFrame);
+    if (my !== job) return;
+    for (const [el] of ready) if (el.classList.contains('is-baking')) el.classList.add('is-baked');
+  }
+  const soon = () => { clear(); clearTimeout(timer); timer = setTimeout(refresh, 180); };
+  addEventListener('resize', soon);
+  for (const m of [desk, solid]) m.addEventListener('change', soon);
+  // light <-> dark: back to the live SVG at once (its colours follow the theme), then draw the new one
+  dark.addEventListener('change', () => { job++; wp.classList.remove('is-raster'); shown?.remove(); shown = null; soon(); });
+  // a label that changes size would stretch its baked image: re-bake (the live blur covers the gap)
+  const sizes = new WeakMap();
+  const ro = new ResizeObserver(list => {
+    let moved = false;
+    for (const e of list) { const k = Math.round(e.contentRect.width) + 'x' + Math.round(e.contentRect.height); if (sizes.has(e.target) && sizes.get(e.target) !== k) moved = true; sizes.set(e.target, k); }
+    if (moved) soon();
+  });
+  document.querySelectorAll(SEL).forEach(el => ro.observe(el));
+  return { refresh, soon };
+})();
+
+/* ---------- hover while the list scrolls ---------- */
+// Rows sliding under a still pointer would each fade their hover highlight in and out on the main thread, and those
+// fades miss frames while the compositor scrolls. So the list drops row hover for the length of a scroll (CSS:
+// .pane__scroll.is-scrolling) and gets it back, with the usual fade, when the scroll ends or the pointer moves.
+(() => {
+  let el = null, timer = 0, px = NaN, py = NaN;
+  const stop = () => { clearTimeout(timer); timer = 0; el?.classList.remove('is-scrolling'); el = null; };
+  // back a moment after the last wheel or scroll event, not at each scrollend: a mouse wheel ends a scroll at every
+  // notch, and the highlight would start to fade in between notches
+  const start = sc => {
+    if (el !== sc) { stop(); el = sc; sc.classList.add('is-scrolling'); }
+    clearTimeout(timer); timer = setTimeout(stop, 140);
+  };
+  // the wheel arrives before the list moves, so the first frame of the scroll already has hover off
+  document.addEventListener('wheel', e => { const sc = e.target.closest?.('.pane__scroll'); if (sc) start(sc); }, { passive: true, capture: true });
+  for (const type of ['scroll', 'scrollend']) document.addEventListener(type, e => { if (e.target.classList?.contains('pane__scroll')) start(e.target); }, { passive: true, capture: true });
+  document.addEventListener('pointermove', e => {
+    const moved = e.clientX !== px || e.clientY !== py;
+    px = e.clientX; py = e.clientY;
+    if (el && moved) stop();
+  }, { passive: true });
+})();
+
+(document.fonts?.ready || Promise.resolve()).then(() => glass.refresh());
+</script>
+<script>
+/* ============================================================
+   Spending: read-only view of public.spend.
+   - Nothing about the payments is in this file. They load from Supabase after sign-in (row level security lets
+     only the owner's account read the table), and a copy of the last load is kept on this device.
+   - GET only on /rest/v1. Page text always goes in with textContent, never innerHTML.
+   - Session: 'spending.session'. If there is none, the session Home saved ('home.session', same site) is used.
+   ============================================================ */
+(() => {
+  'use strict';
+  const SB_URL = 'https://ajgymyqgthxaiqoniwbe.supabase.co';
+  const SB_KEY = 'sb_publishable_5JI6nVkFUSISlmX1dntU8Q_QTJUGxR5';
+  const SESSION_KEY = 'spending.session', HOME_SESSION = 'home.session', CACHE_KEY = 'spending.cache', TZ = 'Europe/London';
+  const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const field = n => $(`[data-field="${n}"]`), tile = n => $(`[data-tile="${n}"]`);
+  const SVG = 'http://www.w3.org/2000/svg';
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function icon(id) { const s = document.createElementNS(SVG, 'svg'); s.setAttribute('class', 'ic'); s.setAttribute('aria-hidden', 'true'); const u = document.createElementNS(SVG, 'use'); u.setAttribute('href', '#' + id); s.append(u); return s; }
+
+  const CATS = {
+    'Food delivery': ['#ff9500', 'i-bag'], 'Girl': ['#ff2d55', 'i-heart'], 'Nights out': ['#5856d6', 'i-moon'],
+    'Shopping': ['#af52de', 'i-shirt'], 'Essentials': ['#30b0c7', 'i-box'], 'Transport': ['#007aff', 'i-car'],
+    'Subscriptions': ['#32ade6', 'i-repeat'], 'Eating out': ['#ff3b30', 'i-fork'], 'Coffee': ['#a2845e', 'i-cup'],
+    'Gifts': ['#d9a400', 'i-gift'], 'Gambling': ['#34c759', 'i-dice'], 'Nicotine': ['#8e8e93', 'i-leaf'],
+    'Laundry': ['#00a3c4', 'i-wash'], 'Snacks': ['#d98200', 'i-cookie'], 'Other': ['#6e6e73', 'i-more'],
+  };
+  const catMeta = c => CATS[c] || ['#6e6e73', 'i-more'];
+  function sq(cat) { const [c, i] = catMeta(cat); const s = el('span', 'sq'); s.style.setProperty('--c', c); s.append(icon(i)); return s; }
+
+  const gbp0 = n => '£' + Math.round(n).toLocaleString('en-GB');
+  const gbp2 = n => '£' + Number(n).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const sum = rows => rows.reduce((a, r) => a + r.amount, 0);
+
+  /* ---------- dates, all in London time ---------- */
+  const dkeyFmt = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
+  const dkey = d => dkeyFmt.format(d);                                   // 'YYYY-MM-DD'
+  const asUTC = k => new Date(k + 'T00:00:00Z');
+  const addDays = (k, n) => { const d = asUTC(k); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  const weekOf = k => addDays(k, -((asUTC(k).getUTCDay() + 6) % 7));     // the Monday of that week
+  const dayLabel = k => asUTC(k).toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' });
+  const shortDay = k => asUTC(k).toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' });
+  const monthName = m => asUTC(m + '-01').toLocaleDateString('en-GB', { timeZone: 'UTC', month: 'long' });
+
+  /* ---------- storage and session (the same approach as Home) ---------- */
+  const store = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+    del(k) { try { localStorage.removeItem(k); } catch {} },
+  };
+  const okSession = s => s && typeof s.access_token === 'string' && typeof s.refresh_token === 'string' && Number.isFinite(s.expires_at);
+  let session = store.get(SESSION_KEY);
+  if (!okSession(session)) { session = store.get(HOME_SESSION); if (okSession(session)) store.set(SESSION_KEY, session); else session = null; }
+  let refreshing = null;
+  function withTimeout(ms) { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; }
+  function authPost(grant, body) {
+    return fetch(`${SB_URL}/auth/v1/token?grant_type=${grant}`, { method: 'POST', signal: withTimeout(15000), headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  }
+  function toSession(j, email) {
+    return { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (+j.expires_in || 3600) * 1000, email: j.user?.email || email || '', id: j.user?.id || '' };
+  }
+  function signedOutLocally() { session = null; store.del(SESSION_KEY); store.del(CACHE_KEY); rows = []; render(); applyAuth(); }
+  async function accessToken(force = false) {
+    if (!session) return null;
+    if (!force && session.expires_at - Date.now() > 60000) return session.access_token;
+    if (!refreshing) refreshing = (async () => {
+      const before = session.refresh_token;
+      let res;
+      try { res = await authPost('refresh_token', { refresh_token: before }); }
+      catch { throw Object.assign(new Error('offline'), { offline: true }); }
+      if (!session || session.refresh_token !== before) return;
+      if (res.status === 400 || res.status === 401) {
+        // Home (or another tab) may have just used this single-use token: take its fresh session instead of signing out
+        for (const k of [SESSION_KEY, HOME_SESSION]) { const saved = store.get(k); if (okSession(saved) && saved.refresh_token !== before) { session = saved; store.set(SESSION_KEY, session); return; } }
+        signedOutLocally(); return;
+      }
+      if (!res.ok) throw Object.assign(new Error('auth ' + res.status), { offline: res.status >= 500 });
+      const j = await res.json();
+      if (!session || session.refresh_token !== before) return;
+      session = toSession(j, session.email);
+      store.set(SESSION_KEY, session);
+    })().finally(() => { refreshing = null; });
+    await refreshing;
+    return session ? session.access_token : null;
+  }
+  async function get(path) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const tok = await accessToken(attempt === 1);
+      if (!tok) throw Object.assign(new Error('signed out'), { signedOut: true });
+      let res;
+      try { res = await fetch(`${SB_URL}/rest/v1/${path}`, { method: 'GET', signal: withTimeout(15000), headers: { apikey: SB_KEY, Authorization: `Bearer ${tok}` } }); }
+      catch { throw Object.assign(new Error('offline'), { offline: true }); }
+      if (res.status === 401 && attempt === 0) continue;
+      if (res.status >= 500) throw Object.assign(new Error('http ' + res.status), { offline: true });
+      if (!res.ok) throw Object.assign(new Error('http ' + res.status), { status: res.status });
+      return res.json();
+    }
+  }
+
+  /* ---------- data ---------- */
+  let rows = [], loadedAt = 0, problem = '';
+  const view = { name: 'overview', period: 'all', q: '' };
+  function shape(list) {
+    return (Array.isArray(list) ? list : []).filter(r => r && r.spent_at && r.amount != null && Number.isFinite(+r.amount)).map(r => {
+      const day = dkey(new Date(r.spent_at));
+      return { id: r.id, at: r.spent_at, day, week: weekOf(day), month: day.slice(0, 7), amount: +r.amount, merchant: r.merchant || '', card: r.card || '',
+               cat: r.category || 'Other', sub: r.subcategory || '', note: r.note || '' };
+    }).sort((a, b) => (a.at < b.at ? 1 : -1));
+  }
+  async function load() {
+    problem = '';
+    try {
+      let list;
+      if (LOCAL) {                      // a local test copy reads test-data.json (never published) instead of signing in
+        const r = await fetch('test-data.json', { cache: 'no-store' });
+        if (r.ok) list = await r.json();
+      }
+      if (!list) {
+        if (!session) { applyAuth(); return; }
+        list = await get('spend?select=id,spent_at,merchant,amount,card,category,subcategory,note&order=spent_at.desc&limit=5000');
+        store.set(CACHE_KEY, { t: Date.now(), rows: list });
+      }
+      rows = shape(list); loadedAt = Date.now();
+    } catch (e) {
+      if (e.signedOut) { applyAuth(); return; }
+      problem = e.offline ? 'Offline. Showing the last copy.' : 'Couldn’t load. Showing the last copy.';
+    }
+    render();
+  }
+
+  /* ---------- what is on screen ---------- */
+  function inPeriod(r, today) {
+    if (view.period === 'week') return r.week === weekOf(today);
+    if (view.period === 'last') return r.week === addDays(weekOf(today), -7);
+    if (view.period === 'month') return r.month === today.slice(0, 7);
+    return true;
+  }
+  const PERIOD_WORDS = { week: 'This week', last: 'Last week', month: 'This month', all: 'Everything' };
+  function matches(r, q) { return !q || (r.note + ' ' + r.merchant + ' ' + r.cat + ' ' + r.sub).toLowerCase().includes(q); }
+  function groupBy(list, key) { const m = new Map(); for (const r of list) { const k = key(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); } return m; }
+
+  function payRow(r, showCat) {
+    const li = el('li', 'row pay');
+    const text = el('div', 'row__text');
+    text.append(el('div', 'row__title', r.note || r.merchant || 'Payment'));
+    const bits = [dayLabel(r.day)]; if (r.merchant) bits.push(r.merchant); if (showCat) bits.push(r.sub ? `${r.cat}, ${r.sub}` : r.cat);
+    text.append(el('div', 'row__meta', bits.join(' · ')));
+    li.append(sq(r.cat), text, el('span', 'amt', gbp2(r.amount)));
+    return li;
+  }
+  function section(title, total, items) {
+    const s = el('section', 'section'), h = el('h2', 'section__head', title);
+    h.append(el('span', 'section__count', total));
+    const ul = el('ul', 'rows'); ul.append(...items);
+    s.append(h, ul); return s;
+  }
+
+  function render() {
+    const today = dkey(new Date()), q = view.q.trim().toLowerCase();
+    const shown = rows.filter(r => inPeriod(r, today));
+    const list = field('list'), total = sum(shown);
+    const byCat = [...groupBy(shown, r => r.cat)].map(([c, rs]) => [c, rs, sum(rs)]).sort((a, b) => b[2] - a[2]);
+
+    // sidebar
+    $('[data-count="overview"]').textContent = rows.length ? gbp0(total) : '';
+    $('[data-count="payments"]').textContent = rows.length ? String(shown.length) : '';
+    const nav = $('[data-nav="cats"]'); nav.replaceChildren();
+    for (const [c, , t] of byCat) {
+      const b = el('button', 'navrow'); b.dataset.view = 'cat:' + c;
+      b.append(sq(c), el('span', 'navrow__label', c), el('span', 'navrow__count', gbp0(t)));
+      const li = el('li'); li.append(b); nav.append(li);
+    }
+    $$('.navrow').forEach(b => b.dataset.view === view.name && !q ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+    $$('[data-period]').forEach(b => { const on = b.dataset.period === view.period; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on); });
+    $$('.dock__dot').forEach(d => d.remove());
+    const dockOn = $(`.dock__btn[data-view="${CSS.escape(view.name)}"]`); if (dockOn && !q) dockOn.closest('.dock__item').append(el('span', 'dock__dot'));
+
+    // main pane
+    list.replaceChildren(); list.scrollTop = 0;
+    const words = PERIOD_WORDS[view.period];
+    if (!rows.length) {
+      field('title').textContent = 'Spending'; field('sub').textContent = ''; field('total').textContent = '';
+      list.append(el('p', 'empty', session || LOCAL ? (problem || 'Loading') : 'Sign in to see your spending.'));
+    } else if (q) {
+      const hits = shown.filter(r => matches(r, q));
+      field('title').textContent = 'Search'; field('sub').textContent = `${hits.length} ${hits.length === 1 ? 'payment' : 'payments'} · ${words}`; field('total').textContent = gbp2(sum(hits));
+      if (!hits.length) list.append(el('p', 'empty', 'No payments match.'));
+      else for (const [d, rs] of groupBy(hits, r => r.day)) list.append(section(dayLabel(d), gbp2(sum(rs)), rs.map(r => payRow(r, true))));
+    } else if (view.name === 'overview') {
+      field('title').textContent = 'Overview'; field('sub').textContent = words; field('total').textContent = gbp2(total);
+      if (!shown.length) list.append(el('p', 'empty', 'Nothing spent in this period.'));
+      else {
+        const max = byCat[0][2] || 1;
+        list.append(section('By category', `${shown.length} payments`, byCat.map(([c, rs, t]) => {
+          const li = el('li', 'row cat'); li.tabIndex = 0; li.setAttribute('role', 'button'); li.dataset.view = 'cat:' + c;
+          li.setAttribute('aria-label', `${c}, ${gbp2(t)}`);
+          const text = el('div', 'row__text'); text.append(el('div', 'row__title', c));
+          const bar = el('div', 'bar'), fill = el('div', 'bar__fill'); fill.style.width = Math.max(1.5, t / max * 100) + '%'; fill.style.setProperty('--c', catMeta(c)[0]); bar.append(fill); text.append(bar);
+          const amt = el('span', 'amt', gbp2(t)); amt.append(el('small', '', `${total ? Math.round(t / total * 100) : 0}% · ${rs.length}`));
+          li.append(sq(c), text, amt); return li;
+        })));
+      }
+    } else if (view.name === 'payments') {
+      field('title').textContent = 'All Payments'; field('sub').textContent = words; field('total').textContent = gbp2(total);
+      if (!shown.length) list.append(el('p', 'empty', 'Nothing spent in this period.'));
+      else for (const [d, rs] of groupBy(shown, r => r.day)) list.append(section(dayLabel(d), gbp2(sum(rs)), rs.map(r => payRow(r, true))));
+    } else {
+      const c = view.name.slice(4), mine = shown.filter(r => r.cat === c);
+      field('title').textContent = c; field('sub').textContent = `${words} · ${total ? Math.round(sum(mine) / total * 100) : 0}% of spending`; field('total').textContent = gbp2(sum(mine));
+      if (!mine.length) list.append(el('p', 'empty', 'Nothing in this category for this period.'));
+      else {
+        const subs = [...groupBy(mine, r => r.sub || c)].map(([s, rs]) => [s, rs, sum(rs)]).sort((a, b) => b[2] - a[2]);
+        for (const [s, rs, t] of subs) list.append(section(s, gbp2(t), rs.map(r => payRow(r, false))));
+      }
+    }
+    const first = rows.length ? rows[rows.length - 1].day : '', last = rows.length ? rows[0].day : '';
+    field('hint').textContent = problem || (rows.length ? `${rows.length} payments · ${shortDay(first)} to ${shortDay(last)}${loadedAt ? ' · updated ' + new Date(loadedAt).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit' }) : ''}` : '');
+    tiles(today);
+  }
+
+  function tiles(today) {
+    const wk = weekOf(today), byWeek = groupBy(rows, r => r.week), wsum = k => sum(byWeek.get(k) || []);
+    const past = [...byWeek.keys()].filter(k => k < wk), avg = past.length ? sum(past.map(k => ({ amount: wsum(k) }))) / past.length : 0;
+    tile('week').textContent = rows.length ? gbp0(wsum(wk)) : '–';
+    tile('week-title').textContent = rows.length ? `Last week ${gbp0(wsum(addDays(wk, -7)))}` : ' ';
+    tile('week-sub').textContent = past.length ? `Average ${gbp0(avg)}` : ' ';
+    const m = today.slice(0, 7), pm = addDays(m + '-01', -1).slice(0, 7), msum = k => sum(rows.filter(r => r.month === k));
+    tile('month-name').textContent = monthName(m);
+    tile('month').textContent = rows.length ? gbp0(msum(m)) : '–';
+    tile('month-title').textContent = rows.length ? `${monthName(pm)} ${gbp0(msum(pm))}` : ' ';
+    tile('month-sub').textContent = rows.length ? `${rows.filter(r => r.month === m).length} payments` : ' ';
+
+    const box = tile('weeks'); box.replaceChildren();
+    const keys = [4, 3, 2, 1, 0].map(n => addDays(wk, -7 * n)).filter(k => k === wk || byWeek.has(k));
+    const top = Math.max(1, ...keys.map(wsum));
+    for (const k of keys) {
+      const w = el('div', 'wk' + (k === wk ? ' is-now' : '')), bar = el('div', 'wk__bar');
+      bar.style.height = Math.max(4, wsum(k) / top * 100) + '%';
+      const wrap = el('div'); wrap.style.cssText = 'flex:1;min-height:0;width:100%;display:flex;align-items:flex-end'; wrap.append(bar);
+      w.append(el('div', 'wk__val', gbp0(wsum(k))), wrap, el('div', 'wk__lab', k === wk ? 'This wk' : shortDay(k)));
+      w.setAttribute('aria-label', `Week of ${shortDay(k)}: ${gbp0(wsum(k))}`);
+      box.append(w);
+    }
+    const girl = rows.filter(r => r.cat === 'Girl');
+    tile('girl').textContent = girl.length ? `Girl · ${gbp0(sum(girl))}` : 'Girl';
+    tile('girl-sub').textContent = girl.length ? [...groupBy(girl, r => r.sub || 'Other')].map(([s, rs]) => [s, sum(rs)]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([s, t]) => `${s} ${gbp0(t)}`).join(' · ') : ' ';
+  }
+
+  /* ---------- sign in ---------- */
+  const dlg = $('#signin'), form = $('#signin-form'), errEl = field('signin-error'), submit = field('signin-submit');
+  function panel(which) { $$('[data-panel]', dlg).forEach(p => p.hidden = p.dataset.panel !== which); }
+  function applyAuth() {
+    if (LOCAL && rows.length) return;
+    if (!session) { panel('in'); errEl.textContent = ''; if (!dlg.open) dlg.showModal(); }
+  }
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = form.email.value.trim(), password = form.password.value;
+    if (!email || !password) return;
+    submit.disabled = true; errEl.textContent = '';
+    try {
+      const res = await authPost('password', { email, password });
+      if (!res.ok) { errEl.textContent = res.status === 400 ? 'That email or password isn’t right.' : 'Couldn’t sign in. Try again.'; return; }
+      session = toSession(await res.json(), email); store.set(SESSION_KEY, session);
+      form.password.value = ''; dlg.close(); load();
+    } catch { errEl.textContent = 'You seem to be offline.'; }
+    finally { submit.disabled = false; }
+  });
+  dlg.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]')?.dataset.act;
+    if (act === 'close') dlg.close();
+    if (act === 'signout') { dlg.close(); signedOutLocally(); }
+  });
+
+  /* ---------- controls ---------- */
+  function go(name) { view.name = name; view.q = ''; $('.search__input').value = ''; render(); }
+  document.addEventListener('click', e => {
+    const v = e.target.closest('[data-view]'); if (v) { go(v.dataset.view); return; }
+    const p = e.target.closest('[data-period]'); if (p) { view.period = p.dataset.period; render(); return; }
+    const a = e.target.closest('[data-action]')?.dataset.action;
+    if (a === 'refresh') load();
+    if (a === 'account') { if (session) { panel('out'); field('who').textContent = session.email || 'your account'; dlg.showModal(); } else applyAuth(); }
+  });
+  document.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.row.cat')) { e.preventDefault(); go(e.target.dataset.view); }
+  });
+  $('.search__input').addEventListener('input', e => { view.q = e.target.value; render(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && loadedAt && Date.now() - loadedAt > 5 * 60000) load(); });
+
+  // first paint: the copy kept on this device (only while signed in), then the live table
+  const cached = store.get(CACHE_KEY);
+  if (session && cached && Array.isArray(cached.rows)) { rows = shape(cached.rows); loadedAt = cached.t || 0; }
+  render();
+  load();
+})();
+</script>
+</body>
+</html>
