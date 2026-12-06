@@ -2009,6 +2009,7 @@ html:has(.dt[open]) body { overflow: hidden; }
   <div data-panel="out" hidden>
     <h2 class="signin__title">Account</h2>
     <p class="signin__who">Signed in as <span data-field="who"></span></p>
+    <p class="signin__lede">Signing out here signs you out of Home too.</p>
     <div class="signin__row">
       <button class="signin__btn" type="button" data-act="close">Done</button>
       <button class="signin__btn" type="button" data-act="signout">Sign out</button>
@@ -2235,6 +2236,15 @@ const glass = (() => {
     return { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (+j.expires_in || 3600) * 1000, email: j.user?.email || email || '', id: j.user?.id || '' };
   }
   function signedOutLocally() { session = null; store.del(SESSION_KEY); store.del(CACHE_KEY); rows = []; render(); applyAuth(); }
+  // Sign out, chosen by the person: end the session on the server and forget every saved copy on this site, Home's
+  // included (it is the same sign-in), so a reload can't pick it back up.
+  async function signOut() {
+    const tok = session?.access_token;
+    session = null; refreshing = null;
+    for (const k of [SESSION_KEY, HOME_SESSION, CACHE_KEY, 'home.cache']) store.del(k);
+    rows = []; loadedAt = 0; render(); applyAuth();
+    if (tok) { try { await fetch(`${SB_URL}/auth/v1/logout?scope=local`, { method: 'POST', signal: withTimeout(8000), headers: { apikey: SB_KEY, Authorization: `Bearer ${tok}` } }); } catch {} }
+  }
   async function accessToken(force = false) {
     if (!session) return null;
     if (!force && session.expires_at - Date.now() > 60000) return session.access_token;
@@ -2444,7 +2454,7 @@ const glass = (() => {
   dlg.addEventListener('click', e => {
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'close') dlg.close();
-    if (act === 'signout') { dlg.close(); signedOutLocally(); }
+    if (act === 'signout') { dlg.close(); signOut(); }
   });
 
   /* ---------- controls ---------- */
