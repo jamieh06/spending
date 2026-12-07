@@ -2072,16 +2072,22 @@ html:has(.dt[open]) body { overflow: hidden; }
 .money-fold[open] > summary .ic { transform: rotate(90deg); }
 .money-fold > summary:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: 2px; }
 
-/* Control Center: Owed to you (after Money Due in Ongoing) and In vs Out for the chosen period */
+/* Control Center: Money due (after Money Due in Ongoing) and In vs Out for the chosen period */
 .money-tile { grid-column: 1 / -1; color: var(--cc-text); text-align: left; }
 .money-owe { height: 63px; border-radius: 999px; display: flex; align-items: center; gap: 10px; padding: 0 18px 0 10px; }
 .money-owe__icon { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 50%; color: #fff; font-size: 21px;
   background: linear-gradient(180deg, color-mix(in srgb, #1aa179 80%, #fff), #1aa179); box-shadow: inset 0 .5px 0 rgba(255,255,255,.35); }
 .money-owe__icon .ic { stroke-width: 2.2; }
 .money-owe__text { flex: 1; min-width: 0; display: grid; gap: 1px; }
-.money-owe__label { font-size: 13px; font-weight: 600; white-space: nowrap; }
+.money-owe__label { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .money-owe__list { font-size: 12px; color: var(--cc-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.money-owe__total { font-size: 20px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.money-owe__total { font-variant-numeric: tabular-nums; }
+/* the Money due tile grows with the other tiles on big screens, like the Girl pill */
+.money-owe { height: var(--cell, 63px); gap: calc(10px * var(--cz, 1)); padding: 0 calc(18px * var(--cz, 1)) 0 calc(10px * var(--cz, 1)); }
+.money-owe__icon { width: calc(42px * var(--cz, 1)); height: calc(42px * var(--cz, 1)); font-size: calc(21px * var(--cz, 1)); }
+.money-owe__label { font-size: calc(13px * var(--tz, 1)); }
+.money-owe__list { font-size: calc(12px * var(--tz, 1)); }
+.navrow__count.is-range { font-variant-numeric: normal; white-space: nowrap; }   /* Money Due range: proportional digits to leave room for the label */
 .money-io { height: 138px; border-radius: 30px; padding: 13px 16px 13px; display: flex; flex-direction: column; }
 .money-io__diff { margin-top: 6px; font-size: 27px; font-weight: 600; letter-spacing: -.02em; line-height: 1; font-variant-numeric: tabular-nums; }
 .money-io__diff.is-minus { color: var(--tile-warn); }
@@ -2219,7 +2225,7 @@ html:has(.dt[open]) body { overflow: hidden; }
       <div class="navhead">Money</div>
       <ul class="nav" data-nav="money">
         <li><button class="navrow" data-view="money:in"><span class="sq money-sq--in"><svg class="ic"><use href="#i-import"></use></svg></span><span class="navrow__label">Money In</span><span class="navrow__count" data-count="money-in"></span></button></li>
-        <li><button class="navrow" data-view="money:owed"><span class="sq money-sq--owed"><svg class="ic"><use href="#i-pound"></use></svg></span><span class="navrow__label">Owed to Me</span><span class="navrow__count" data-count="money-owed"></span></button></li>
+        <li><button class="navrow" data-view="money:owed"><span class="sq money-sq--owed"><svg class="ic"><use href="#i-pound"></use></svg></span><span class="navrow__label">Money Due</span><span class="navrow__count" data-count="money-owed"></span></button></li>
       </ul>
       <div class="navhead">Categories</div>
       <ul class="nav" data-nav="cats"></ul>
@@ -2263,11 +2269,10 @@ html:has(.dt[open]) body { overflow: hidden; }
       <span class="cc-pill__text"><span class="cc-pill__title" style="display:block" data-tile="girl">Girl</span><span class="cc-pill__sub" style="display:block" data-tile="girl-sub">&nbsp;</span></span>
     </button>
 
-    <!-- Money: owed to you, and money in vs out for the chosen period -->
-    <button class="cc-mod rim money-tile money-owe" data-view="money:owed" aria-label="Owed to you" data-tile="money-owe-btn">
+    <!-- Money: money due to you, and money in vs out for the chosen period -->
+    <button class="cc-mod rim money-tile money-owe" data-view="money:owed" aria-label="Money due" data-tile="money-owe-btn">
       <span class="money-owe__icon"><svg class="ic"><use href="#i-pound"></use></svg></span>
-      <span class="money-owe__text"><span class="money-owe__label">Owed to you</span><span class="money-owe__list" data-tile="money-owe-list">&nbsp;</span></span>
-      <span class="money-owe__total" data-tile="money-owe">–</span>
+      <span class="money-owe__text"><span class="money-owe__label">Money due · <span class="money-owe__total" data-tile="money-owe">–</span></span><span class="money-owe__list" data-tile="money-owe-list">&nbsp;</span></span>
     </button>
     <button class="cc-mod rim money-tile money-io" data-view="money:in" aria-label="In vs out" data-tile="money-io-btn">
       <span class="cc-kicker" data-tile="money-io-kicker">In vs Out</span>
@@ -3237,7 +3242,7 @@ const glass = (() => {
     const things = (Array.isArray(list) ? list : []).flatMap(r => (Array.isArray(r?.doc?.things) ? r.doc.things : []));
     return things.filter(t => t && Number(t.owed) > 0 && (t.state === 'waiting' || t.state === 'paused')).map(t => {
       const c = Number(t.createdAt), p = pence(t.owed);
-      return { key: 'ongoing:' + t.id, who: String(t.who || t.title || 'Ongoing'), what: String(t.title || ''), p, paid: 0, out: p,
+      return { key: 'ongoing:' + t.id, who: String(t.who || t.title || 'Ongoing'), what: String(t.title || ''), p, ph: p, paid: 0, lo: p, out: p,
                since: Number.isFinite(c) && c > 0 ? dkey(new Date(c)) : '', via: true, off: false };
     });
   }
@@ -3253,20 +3258,30 @@ const glass = (() => {
     if (ong.status === 'fulfilled') moneyState.ongoing = ongoingShape(ong.value); else failed.push('ongoing');
     moneyState.failed = failed; moneyState.loaded = true;
   }
-  // outstanding = amount minus the income rows paid against it; written-off rows and paid-up rows don't count
+  // outstanding, as a range: lo = amount minus repayments, out (the top) = (amount_high or amount) minus repayments.
+  // Gifts and rows with expected_on are "expected"; the rest are "due". Received gifts, written-off and paid-up rows don't count.
   function owedList() {
     const paidBy = new Map();
     for (const r of moneyState.income) if (r.owedId != null) paidBy.set(String(r.owedId), (paidBy.get(String(r.owedId)) || 0) + r.p);
-    const mine = moneyState.owedRaw.filter(r => r && Number.isFinite(+r.amount) && +r.amount > 0).map(r => {
-      const p = pence(r.amount), paid = paidBy.get(String(r.id)) || 0;
-      return { key: 'owed:' + r.id, id: r.id, who: r.who || 'Someone', what: r.what || '', p, paid, out: p - paid,
+    const mine = moneyState.owedRaw.filter(r => r && Number.isFinite(+r.amount) && +r.amount >= 0).map(r => {
+      const p = pence(r.amount), hiRaw = r.amount_high != null && Number.isFinite(+r.amount_high) ? pence(r.amount_high) : p;
+      const ph = Math.max(p, hiRaw), paid = paidBy.get(String(r.id)) || 0, gift = r.kind === 'gift', exp = r.expected_on ? String(r.expected_on).slice(0, 10) : '';
+      return { key: 'owed:' + r.id, id: r.id, who: r.who || 'Someone', what: r.what || '', p, ph, paid, lo: Math.max(0, p - paid), out: ph - paid,
+               gift, exp, expected: gift || !!exp, got: !!r.received_at, gotAt: r.received_at ? dkey(new Date(r.received_at)) : '',
                since: r.since ? String(r.since).slice(0, 10) : '', off: !!r.written_off_at, offAt: r.written_off_at ? dkey(new Date(r.written_off_at)) : '', via: false };
-    });
+    }).filter(o => o.ph > 0);
     const big = (a, b) => b.out - a.out || (a.since < b.since ? -1 : 1);
-    const live = mine.filter(o => !o.off && o.out > 0).sort(big), ongoing = [...moneyState.ongoing].sort(big);
-    return { live, ongoing, all: [...live, ...ongoing].sort(big), settled: mine.filter(o => !o.off && o.out <= 0), off: mine.filter(o => o.off),
-             total: psum(live.map(o => o.out)) + psum(ongoing.map(o => o.out)) };
+    const live = mine.filter(o => !o.off && !o.got && o.out > 0);
+    const due = [...live.filter(o => !o.expected), ...moneyState.ongoing].sort(big);
+    const expected = live.filter(o => o.expected).sort((a, b) => (a.exp || '9') < (b.exp || '9') ? -1 : (a.exp || '9') > (b.exp || '9') ? 1 : big(a, b));
+    const sumLo = l => psum(l.map(o => o.lo)), sumHi = l => psum(l.map(o => o.out));
+    const all = [...due, ...expected];
+    return { due, expected, all, settled: mine.filter(o => !o.off && (o.got || o.out <= 0)), off: mine.filter(o => o.off),
+             dueLo: sumLo(due), dueHi: sumHi(due), expLo: sumLo(expected), expHi: sumHi(expected), lo: sumLo(all), total: sumHi(all) };
   }
+  // £585.60 exact, or a range "£585.60–£732.60"; whole = whole pounds at both ends (the tile)
+  const spanText = (lo, hi, whole) => lo === hi ? (whole ? moneyText(lo) : gbp2(lo / 100)) : whole ? `${gbp0(lo / 100)}–${gbp0(hi / 100)}` : `${moneyText(lo)}–${moneyText(hi)}`;
+  const owedAmt = o => (o.gift ? 'about ' : '') + (o.lo === o.out ? (o.gift ? moneyText(o.out) : gbp2(o.out / 100)) : `${moneyText(o.lo)}–${moneyText(o.out)}`);
   function sinceText(k, today) {
     if (!k) return '';
     return 'since ' + asUTC(k).toLocaleDateString('en-GB', { timeZone: 'UTC', month: 'short' }) + (k.slice(0, 4) !== today.slice(0, 4) ? ' ' + k.slice(0, 4) : '');
@@ -3299,8 +3314,10 @@ const glass = (() => {
     text.append(el('div', 'row__title', o.who));
     const bits = [];
     if (o.what && o.what !== o.who) bits.push(o.what);
-    if (o.since) bits.push(sinceText(o.since, today));
-    if (o.paid > 0) bits.push(o.out > 0 ? `${moneyText(o.paid)} of ${moneyText(o.p)} paid back` : `all ${moneyText(o.p)} paid back`);
+    if (o.gift) bits.push('gift, not money');
+    if (o.since && !o.exp) bits.push(sinceText(o.since, today));
+    const whole = o.p === o.ph ? moneyText(o.p) : `${moneyText(o.p)}–${moneyText(o.ph)}`;
+    if (o.paid > 0) bits.push(o.out > 0 ? `${moneyText(o.paid)} of ${whole} paid back` : `all ${whole} paid back`);
     const meta = el('div', 'row__meta', bits.join(' · '));
     if (o.via) meta.prepend(el('span', 'money-via', 'via Ongoing'), ' ');
     text.append(meta);
@@ -3309,11 +3326,14 @@ const glass = (() => {
       bar.append(fill); text.append(bar);
     }
     const amt = el('span', 'amt');
-    if (o.off) amt.append(el('span', 'money-strike', gbp2(o.out / 100))); else amt.textContent = gbp2((o.out <= 0 ? o.p : o.out) / 100);
-    const small = o.off ? 'written off' + (o.offAt ? ' ' + shortDay(o.offAt) : '') : o.out <= 0 ? 'paid back' : o.paid > 0 ? `left of ${moneyText(o.p)}` : ageText(o.since, today);
+    const amtText = o.off || o.got ? owedAmt(o) : o.out <= 0 ? gbp2(o.ph / 100) : owedAmt(o);
+    if (o.off) amt.append(el('span', 'money-strike', amtText)); else amt.textContent = amtText;
+    const expDay = k => shortDay(k) + (k.slice(0, 4) !== today.slice(0, 4) ? ' ' + k.slice(0, 4) : '');
+    const small = o.off ? 'written off' + (o.offAt ? ' ' + shortDay(o.offAt) : '') : o.got ? 'received' + (o.gotAt ? ' ' + shortDay(o.gotAt) : '')
+      : o.out <= 0 ? 'paid back' : o.exp ? 'expected ' + expDay(o.exp) : o.paid > 0 ? `left of ${whole}` : ageText(o.since, today);
     if (small) amt.append(el('small', '', small));
     li.append(moneySq(MONEY_GREEN, o.via ? 'i-pound' : 'i-person'), text, amt);
-    li.setAttribute('aria-label', `${o.who}: ${gbp2(o.out / 100)}${o.via ? ', via Ongoing' : ''}${o.off ? ', written off' : ''}`);
+    li.setAttribute('aria-label', `${o.who}: ${amtText}${o.gift ? ', a gift' : ''}${o.via ? ', via Ongoing' : ''}${o.off ? ', written off' : ''}${o.got ? ', received' : ''}${small && !o.off && !o.got ? ', ' + small : ''}`);
     return li;
   }
   function moneyEmpty(c, i, title, text) {
@@ -3345,16 +3365,16 @@ const glass = (() => {
       return;
     }
     const o = owedList(), n = o.all.length;
-    field('title').textContent = 'Owed to Me';
-    field('sub').textContent = n ? `${n} ${n === 1 ? 'owes' : 'owe'} you` : '';
-    field('total').textContent = n ? gbp2(o.total / 100) : '';
+    field('title').textContent = 'Money Due';
+    field('sub').textContent = [o.due.length && `${o.due.length} due`, o.expected.length && `${o.expected.length} expected`].filter(Boolean).join(' · ');
+    field('total').textContent = n ? spanText(o.lo, o.total) : '';
     const bad = [f.includes('owed') && 'your list', f.includes('ongoing') && 'Ongoing', f.includes('income') && 'what’s been paid back'].filter(Boolean);
     if (bad.length) list.append(moneyNote(`Couldn’t load ${bad.join(' or ')} just now, so this may be out of date. Spending is unaffected.`));
     if (!moneyState.loaded) { list.append(el('p', 'empty', 'Loading')); return; }
-    if (!n) list.append(moneyEmpty(MONEY_GREEN, 'i-pound', 'Nobody owes you anything', 'When someone owes you money, tell Claude and it shows here. Refunds you’re chasing in Ongoing count too.'));
-    if (o.live.length) list.append(section('Your list', gbp2(psum(o.live.map(x => x.out)) / 100), o.live.map(x => owedRow(x, today))));
-    if (o.ongoing.length) list.append(section('Via Ongoing', gbp2(psum(o.ongoing.map(x => x.out)) / 100), o.ongoing.map(x => owedRow(x, today))));
-    if (o.settled.length) list.append(moneyFold('settled', 'Paid back', String(o.settled.length), o.settled.map(x => owedRow(x, today))));
+    if (!n) list.append(moneyEmpty(MONEY_GREEN, 'i-pound', 'No money due', 'When money is due to you, or you’re expecting some, tell Claude and it shows here. Refunds you’re chasing in Ongoing count too.'));
+    if (o.due.length) list.append(section('Due', spanText(o.dueLo, o.dueHi), o.due.map(x => owedRow(x, today))));
+    if (o.expected.length) list.append(section('Expected', spanText(o.expLo, o.expHi), o.expected.map(x => owedRow(x, today))));
+    if (o.settled.length) list.append(moneyFold('settled', o.settled.some(x => x.got) ? 'Paid back or received' : 'Paid back', String(o.settled.length), o.settled.map(x => owedRow(x, today))));
     if (o.off.length) list.append(moneyFold('off', 'Written off', String(o.off.length), o.off.map(x => owedRow(x, today))));
   }
 
@@ -3364,7 +3384,7 @@ const glass = (() => {
     const owHits = owedList().all.filter(o => (o.who + ' ' + o.what + (o.via ? ' ongoing' : '')).toLowerCase().includes(q));
     const out = [], extra = [];
     if (inHits.length) { out.push(section('Money in', '+' + gbp2(psum(inHits.map(r => r.p)) / 100), inHits.map(r => incomeRow(r, true)))); extra.push(`${inHits.length} money in`); }
-    if (owHits.length) { out.push(section('Owed to you', gbp2(psum(owHits.map(o => o.out)) / 100), owHits.map(o => owedRow(o, today)))); extra.push(`${owHits.length} owed`); }
+    if (owHits.length) { out.push(section('Money due', spanText(psum(owHits.map(o => o.lo)), psum(owHits.map(o => o.out))), owHits.map(o => owedRow(o, today)))); extra.push(`${owHits.length} money due`); }
     if (extra.length) field('sub').textContent += ' · ' + extra.join(' · ');
     return out;
   }
@@ -3378,11 +3398,17 @@ const glass = (() => {
     const inOk = ok && !(f.includes('income') && !moneyState.income.length);
     const owOk = ok && !(f.includes('owed') && f.includes('ongoing'));
     $('[data-count="money-in"]').textContent = inOk ? moneyText(inP) : '';
-    $('[data-count="money-owed"]').textContent = owOk && o.total > 0 ? moneyText(o.total) : '';
+    // a range in the narrow sidebar: one £, and thousands as k ("£3.4k–4.1k") so "Money Due" still fits; the full range is in the aria-label
+    const oc = $('[data-count="money-owed"]'), ranged = owOk && o.total > 0 && o.lo !== o.total;
+    const kp = p => p >= 100000 ? (p / 100000).toFixed(1) + 'k' : Math.round(p / 100).toLocaleString('en-GB');
+    oc.textContent = !(owOk && o.total > 0) ? '' : ranged ? `£${kp(o.lo)}–${kp(o.total)}` : moneyText(o.total);
+    oc.classList.toggle('is-range', ranged);
+    const ob = oc.closest('button');
+    if (owOk && o.total > 0) ob.setAttribute('aria-label', `Money Due: ${spanText(o.lo, o.total)}`); else ob.removeAttribute('aria-label');
 
-    tile('money-owe').textContent = owOk ? gbp2(o.total / 100) : '–';
-    tile('money-owe-list').textContent = !ok ? ' ' : !owOk ? 'Couldn’t load' : (f.length ? 'May be out of date · ' : '') + (o.all.length ? o.all.map(x => `${x.who} ${moneyText(x.out)}`).join(' · ') : 'Nobody owes you anything');
-    tile('money-owe-btn').setAttribute('aria-label', owOk ? `Owed to you: ${gbp2(o.total / 100)}${o.all.length ? ` from ${o.all.length}` : ''}. Show them` : 'Owed to you. Show them');
+    tile('money-owe').textContent = owOk ? (o.lo === o.total ? gbp2(o.total / 100) : spanText(o.lo, o.total, true)) : '–';
+    tile('money-owe-list').textContent = !ok ? ' ' : !owOk ? 'Couldn’t load' : (f.length ? 'May be out of date · ' : '') + (o.all.length ? o.all.map(x => `${x.who} ${spanText(x.lo, x.out, true)}`).join(' · ') : 'Nothing due');
+    tile('money-owe-btn').setAttribute('aria-label', owOk ? `Money due: ${spanText(o.lo, o.total)}${o.all.length ? ` from ${o.all.length}` : ''}. Show it` : 'Money due. Show it');
 
     const words = PERIOD_WORDS[view.period] || 'Everything', diff = inP - outP, top = Math.max(1, inP, outP);
     tile('money-io-kicker').textContent = 'In vs Out · ' + words;
