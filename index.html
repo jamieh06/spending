@@ -1745,6 +1745,11 @@ html:has(.dt[open]) body { overflow: hidden; }
 .row.pay .row__title { font-weight: 400; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .empty { padding: 40px 20px; text-align: center; font-size: 14px; color: var(--text-2); }
 .navhead { margin: 14px 0 4px 10px; font-size: 11px; font-weight: 600; color: var(--text-2); }
+/* honest data: the Needs You count badge (the Dock badge, inline) and a payment with no amount */
+.navrow__badge { min-width: 19px; height: 19px; padding: 0 6px; display: grid; place-items: center; border-radius: 10px; font-size: 11px; font-weight: 600; line-height: 1;
+  color: var(--badge-text); background: var(--badge-bg); box-shadow: 0 1px 3px rgba(0,0,0,.18), inset 0 0 0 .5px var(--badge-rim); }
+.navrow__badge:empty { display: none; }
+.amt.is-missing { font-weight: 400; color: var(--text-2); }
 .side { overflow: auto; scrollbar-width: none; }
 
 /* Control Center tiles */
@@ -1760,6 +1765,255 @@ html:has(.dt[open]) body { overflow: hidden; }
 .wk__lab { font-size: 10px; font-weight: 500; color: var(--cc-text-2); white-space: nowrap; }
 .cc-pill.cc-wide { grid-column: 1 / -1; }
 .cc-round__txt { font-size: 13px; font-weight: 600; letter-spacing: -.01em; }
+
+/* ================= Overview (piece D, ov-): hero, everyday vs one-offs, category cards, subcategory picture =================
+   Light panels on the sheet with dark text (like Ongoing's Underway chart and cards); the colour is in the icons and
+   bars. Deep blue glass stays Control Center's. */
+:root {
+  --ov-hero-bg: rgba(255, 255, 255, .42);
+  --ov-hero-rim: inset 0 1px 0 rgba(255, 255, 255, .75), inset 0 0 0 .5px rgba(255, 255, 255, .4), 0 1px 3px rgba(12, 36, 92, .06);
+  --ov-card-bg: rgba(255, 255, 255, .38);
+  --ov-card-shadow: inset 0 1px 0 rgba(255, 255, 255, .75), inset 0 0 0 .5px rgba(255, 255, 255, .45), 0 2px 10px rgba(12, 36, 92, .08);
+  --ov-bar: #007aff;
+  --ov-mix: #ffffff;                       /* what a lighter shade is mixed towards */
+  --ov-off-a: color-mix(in srgb, var(--ov-bar) 52%, var(--ov-mix));
+  --ov-off-b: color-mix(in srgb, var(--ov-bar) 20%, var(--ov-mix));
+  --ov-off: repeating-linear-gradient(135deg, var(--ov-off-a) 0 2.5px, var(--ov-off-b) 2.5px 5px);
+  --ov-ghost: color-mix(in srgb, var(--ov-bar) 9%, transparent);
+  --ov-ghost-edge: color-mix(in srgb, var(--ov-bar) 45%, transparent);
+  --ov-usual: rgba(0, 0, 0, .62);
+  --ov-axis: rgba(60, 60, 67, .22);
+  --ov-break: rgba(246, 248, 252, .95);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ov-hero-bg: rgba(255, 255, 255, .06);
+    --ov-hero-rim: inset 0 1px 0 rgba(255, 255, 255, .14), inset 0 0 0 .5px rgba(255, 255, 255, .08);
+    --ov-card-bg: linear-gradient(160deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .06));
+    --ov-card-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 0 0 .5px rgba(255, 255, 255, .14), 0 4px 14px rgba(0, 0, 0, .18);
+    --ov-bar: #0a84ff;
+    --ov-mix: #1f2230;
+    --ov-off-a: color-mix(in srgb, var(--ov-bar) 70%, var(--ov-mix));
+    --ov-off-b: color-mix(in srgb, var(--ov-bar) 30%, var(--ov-mix));
+    --ov-ghost: rgba(255, 255, 255, .06);
+    --ov-ghost-edge: rgba(255, 255, 255, .30);
+    --ov-usual: rgba(255, 255, 255, .78);
+    --ov-axis: rgba(255, 255, 255, .16);
+    --ov-break: rgba(30, 32, 44, .95);
+  }
+}
+
+/* the hero: the period's total, one sentence, three figures, and the day strip */
+.ov-hero { container-type: inline-size; margin: 14px 0 0; padding: 14px 18px 12px; border-radius: 20px; background: var(--ov-hero-bg); box-shadow: var(--ov-hero-rim); }
+.ov-hero__in { display: grid; grid-template-columns: minmax(210px, 31%) minmax(0, 1fr); column-gap: 26px; }
+.ov-hero__num { min-width: 0; display: flex; flex-direction: column; }
+.ov-kicker { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; font-size: 13px; font-weight: 600; line-height: 17px; color: var(--text-1); }
+.ov-kicker small { font-size: 12px; font-weight: 500; color: var(--text-2); white-space: nowrap; }
+.ov-big { display: block; margin: 10px 0 0; font-size: 50px; font-weight: 600; line-height: 1; letter-spacing: -.035em; white-space: nowrap; }
+.ov-money__p { margin-left: 1px; font-size: .46em; font-weight: 600; letter-spacing: -.01em; color: var(--text-2); }
+.ov-line { margin: 10px 0 0; font-size: 13px; line-height: 17px; color: var(--text-1); }
+.ov-stats { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 4px 16px; margin: auto 0 0; padding-top: 12px; font-size: 12px; line-height: 16px; }
+.ov-stats dt { color: var(--text-2); }
+.ov-stats dd { margin: 0; font-weight: 600; text-align: right; }
+
+.ov-chart { --gap: 14px; min-width: 0; display: grid; grid-template-rows: minmax(150px, 1fr) auto auto; }
+.ov-plot { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); column-gap: var(--gap); padding-top: 20px; box-shadow: inset 0 -1px 0 var(--ov-axis); }
+.ov-col { position: relative; min-width: 0; display: flex; align-items: flex-end; justify-content: center; }
+.ov-bar { position: relative; width: min(100%, 40px); border-radius: 5px 5px 2px 2px; background: var(--ov-bar); overflow: hidden; }
+.is-dense .ov-bar { border-radius: 3px 3px 1px 1px; }
+.ov-bar__off { position: absolute; left: 0; right: 0; top: 0; background: var(--ov-off); }
+/* a day a one-off pushes past the top: the bar is cut with a slanted break */
+.ov-col.is-over .ov-bar::after { content: ""; position: absolute; left: -2px; right: -2px; top: 8px; height: 3px; background: var(--ov-break); transform: skewY(-14deg); }
+/* days still to come: a dashed ghost of a usual day */
+.ov-bar--ghost { background: var(--ov-ghost); box-shadow: inset 0 0 0 1px var(--ov-ghost-edge); }
+.is-dense .ov-bar--ghost { box-shadow: inset 0 0 0 .5px var(--ov-ghost-edge); }
+.ov-col__usual { position: absolute; left: calc(var(--gap) / -2); right: calc(var(--gap) / -2); height: 0; border-top: 2px dotted var(--ov-usual); transform: translateY(1px); pointer-events: none; }
+.ov-col:first-child .ov-col__usual { left: 0; }
+.ov-col:last-child .ov-col__usual { right: 0; }
+.ov-col__val { position: absolute; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 600; line-height: 13px; color: var(--text-1); white-space: nowrap; pointer-events: none; }
+.ov-col.is-future .ov-col__usual { opacity: .55; }
+.ov-axis { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); column-gap: var(--gap); height: 18px; margin-top: 5px; }
+.ov-lab { position: relative; min-width: 0; font-size: 11px; line-height: 14px; color: var(--text-2); }
+.ov-lab > span { position: absolute; left: 50%; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.is-dense .ov-lab > span { left: 0; transform: none; }
+.is-dense .ov-lab.is-last > span { left: auto; right: 0; }
+.ov-lab.is-today { color: var(--accent-text); font-weight: 600; }
+.ov-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; font-size: 11px; line-height: 14px; color: var(--text-2); }
+.ov-legend > span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.ov-legend i { width: 10px; height: 10px; border-radius: 3px; background: var(--ov-bar); }
+.ov-legend i.is-off { background: var(--ov-off); box-shadow: inset 0 0 0 .5px var(--ov-ghost-edge); }
+.ov-legend i.is-usual { width: 16px; height: 0; border-radius: 0; background: none; border-top: 2px dotted var(--ov-usual); }
+
+/* everyday week by week, and the big ones beside it */
+.ov-pair { container-type: inline-size; }
+.ov-pair__in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 12px; }
+.ov-card { min-width: 0; border-radius: 20px; padding: 12px 14px 12px; background: var(--ov-card-bg); box-shadow: var(--ov-card-shadow); }
+.ov-card__head { display: flex; align-items: baseline; gap: 8px; margin: 0; font-size: 13px; font-weight: 600; line-height: 17px; color: var(--text-1); }
+.ov-card__head small { font-size: 12px; font-weight: 500; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ov-card__sub { margin: 2px 0 0; font-size: 12px; line-height: 15px; color: var(--text-2); }
+.ov-none { margin: 14px 0 4px; font-size: 13px; color: var(--text-2); }
+.ov-wks { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 10px; height: 132px; margin-top: 8px; }
+.ov-wk { min-width: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.ov-wk__plot { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-height: 0; padding-top: 30px; box-shadow: inset 0 -1px 0 var(--ov-axis); }
+.ov-wk__vals { display: flex; flex-direction: column; align-items: center; margin-bottom: 3px; line-height: 13px; white-space: nowrap; }
+.ov-wk__val { font-size: 12px; font-weight: 600; color: var(--text-1); }
+.ov-wk__off-val { font-size: 11px; font-weight: 500; color: var(--text-2); }
+.ov-wk__stack { width: min(100%, 40px); display: flex; flex-direction: column; border-radius: 5px 5px 2px 2px; overflow: hidden; }
+.ov-wk__stack > i { display: block; min-height: 2px; }
+.ov-wk__every { background: var(--ov-bar); }
+.ov-wk__off { background: var(--ov-off); }
+.ov-wk__stack.is-now .ov-wk__every { background: color-mix(in srgb, var(--ov-bar) 62%, var(--ov-mix)); }
+.ov-wk__lab { margin-top: 5px; font-size: 11px; line-height: 14px; color: var(--text-2); text-align: center; white-space: nowrap; }
+.ov-wk.is-now .ov-wk__lab { color: var(--accent-text); font-weight: 600; }
+.ov-bigs__list { list-style: none; margin: 8px -6px 0; padding: 0; }
+.ov-bigrow { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 3px 6px; border-radius: 12px; text-align: left; cursor: pointer; transition: background-color 150ms var(--ease-snap); }
+.ov-bigrow:hover { background: var(--hover); }
+.ov-bigrow__text { min-width: 0; display: grid; }
+.ov-bigrow__t { font-size: 13px; font-weight: 500; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ov-bigrow__m { font-size: 12px; line-height: 15px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ov-bigrow__a { font-size: 13px; font-weight: 600; white-space: nowrap; }
+.ov-bigs.is-past .ov-bigrow__a { font-weight: 500; color: var(--text-2); }
+
+/* a category's own icon: full colour in light and dark (as Ongoing's cards) */
+.ov-ic {
+  --c: var(--c-all);
+  width: 30px; height: 30px; flex: none;
+  display: grid; place-items: center;
+  border-radius: 9px;
+  color: #fff; font-size: 17px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 72%, #fff) 0%, var(--c) 62%, color-mix(in srgb, var(--c) 86%, #000) 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 0 0 .5px rgba(255,255,255,.22), 0 2px 6px color-mix(in srgb, var(--c) 34%, transparent), 0 1px 2px rgba(0,0,0,.14);
+}
+.ov-ic .ic { stroke-width: 2; }
+.ov-ic--sm { width: 26px; height: 26px; border-radius: 7.5px; font-size: 15px; }
+
+/* everyday by category: a grid of cards */
+.ov-sec { margin-top: 18px; padding-bottom: 10px; }
+.ov-sec__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0 4px 10px; font-size: 13px; font-weight: 600; line-height: 17px; color: var(--text-1); }
+.ov-sec__head small { font-size: 12px; font-weight: 500; color: var(--text-2); white-space: nowrap; }
+.ov-sec__note { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--text-2); white-space: nowrap; }
+.ov-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(172px, calc(50% - 6px)), 1fr)); gap: 12px; }
+.ov-cat {
+  position: relative;
+  display: flex; flex-direction: column;
+  width: 100%; height: 100%;
+  padding: 12px 13px 11px;
+  border-radius: 20px;
+  text-align: left;
+  color: var(--text-1);
+  background: var(--ov-card-bg);
+  box-shadow: var(--ov-card-shadow);
+  cursor: pointer;
+  transition: transform 140ms var(--ease-snap);
+}
+.ov-cat::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--hover); opacity: 0; pointer-events: none; transition: opacity 150ms var(--ease-snap); }
+.ov-cat:hover::before { opacity: 1; }
+.ov-cat:active { transform: scale(.97); }
+.ov-cat:focus-visible { outline-offset: 2px; }
+.ov-cat__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.ov-sparkbox { display: grid; justify-items: end; gap: 3px; }
+.ov-spark { display: flex; align-items: flex-end; gap: 3px; width: 54px; height: 22px; box-shadow: 0 1px 0 var(--ov-axis); }
+.ov-spark i { flex: 1; border-radius: 2px 2px 1px 1px; background: color-mix(in srgb, var(--c) 40%, transparent); }
+.ov-spark i.is-last { background: var(--c); }
+.ov-trend { font-size: 11px; font-weight: 600; line-height: 13px; color: var(--text-2); white-space: nowrap; }
+.ov-cat__name { margin-top: 9px; font-size: 13px; font-weight: 600; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ov-cat__amt { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-top: 2px; }
+.ov-cat__amt > .num:first-child { font-size: 24px; font-weight: 600; line-height: 28px; letter-spacing: -.02em; }
+.ov-cat__pct { font-size: 12px; font-weight: 600; color: var(--text-2); }
+.ov-cat.is-zero .ov-cat__amt > .num:first-child { color: var(--text-2); }
+.ov-cat__foot { margin-top: 1px; font-size: 12px; line-height: 15px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* the top of a category view: a segmented bar by subcategory, and its weeks */
+.ov-sub { container-type: inline-size; margin: 14px 0 4px; padding: 13px 16px 12px; }
+.ov-sub__in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 36%); gap: 26px; }
+.ov-sub__split { min-width: 0; }
+.ov-seg { display: flex; gap: 2px; height: 16px; margin-top: 14px; border-radius: 8px; overflow: hidden; }
+.ov-seg > i { min-width: 4px; background: color-mix(in srgb, var(--c) var(--k), var(--ov-mix)); }
+.ov-keys { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 12px; line-height: 15px; }
+.ov-keys li { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.ov-keys li > i { width: 10px; height: 10px; border-radius: 3px; background: color-mix(in srgb, var(--c) var(--k), var(--ov-mix)); box-shadow: inset 0 0 0 .5px rgba(0,0,0,.08); }
+.ov-keys b { font-weight: 600; }
+.ov-keys .num { color: var(--text-2); }
+.ov-sub__weeks { min-width: 0; }
+.ov-sub .ov-wks { height: 112px; gap: 8px; }
+.ov-sub .ov-wk__every { background: var(--c); }
+.ov-sub .ov-wk__stack.is-now .ov-wk__every { background: color-mix(in srgb, var(--c) 60%, var(--ov-mix)); }
+.ov-sub .ov-wk__off { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--c) 55%, var(--ov-mix)) 0 2.5px, color-mix(in srgb, var(--c) 22%, var(--ov-mix)) 2.5px 5px); }
+
+/* narrow panes: the hero, the pair and a category's top stack */
+@container (max-width: 560px) {
+  .ov-hero__in { grid-template-columns: minmax(0, 1fr); row-gap: 14px; }
+  .ov-stats { margin-top: 0; }
+  .ov-pair__in { grid-template-columns: minmax(0, 1fr); }
+  .ov-sub__in { grid-template-columns: minmax(0, 1fr); row-gap: 16px; }
+}
+
+/* Control Center's Girl tile: a ring round the heart for her share of the period */
+.ov-ring { position: relative; }
+.ov-ring__svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.ov-ring__track { fill: none; stroke: var(--cc-track); stroke-width: 3; }
+.ov-ring__fill { fill: none; stroke: #ffb4c6; stroke-width: 3; stroke-linecap: round; stroke-dasharray: var(--p, 0) 100; }
+.ov-ring.is-empty .ov-ring__fill { display: none; }
+.ov-ring > .ic { position: relative; font-size: .86em; }
+.cc-pill.cc-wide .cc-pill__text { flex: 1; }
+.cc-pill.cc-wide .cc-pill__title { overflow: hidden; text-overflow: ellipsis; }
+
+@media (prefers-reduced-motion: reduce) { .ov-cat:active { transform: none; } }
+@media (prefers-reduced-transparency: reduce) {
+  :root { --ov-hero-bg: rgba(255, 255, 255, .7); --ov-card-bg: rgba(255, 255, 255, .62); }
+}
+@media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: dark) {
+  :root { --ov-hero-bg: rgba(255, 255, 255, .07); --ov-card-bg: rgba(255, 255, 255, .09); }
+}
+
+/* ---------- ov: sizes. Control Center is built on one cell (as Ongoing), so it scales as a whole; on big displays
+   the sheet's contents zoom with it and Control Center runs the sheet's full height ---------- */
+.desktop { --cell: 63px; --cz: 1; --tz: 1; }
+@media (min-width: 1024px) and (min-height: 620px) {
+  .desktop { --cc-w: calc(4 * var(--cell) + 36px); --edge: clamp(24px, 3vw, 72px); }
+  .sheet { width: min(2000px, calc(var(--stage) - 2 * var(--edge))); grid-template-columns: clamp(228px, 22%, 240px) minmax(0, 1fr); }
+}
+@media (min-width: 641px) {
+  .cc { grid-template-columns: repeat(4, var(--cell)); grid-template-rows: repeat(5, var(--cell)) auto auto; }
+  .cc-sort { grid-template-columns: repeat(4, var(--cell)); }
+  .cc-round { width: var(--cell); height: var(--cell); }
+}
+.cc-prog, .cc-weeks { border-radius: calc(30px * var(--cz)); }
+.cc-prog { padding: calc(13px * var(--cz)) calc(14px * var(--cz)); }
+.cc-weeks { padding: calc(13px * var(--cz)) calc(16px * var(--cz)) calc(11px * var(--cz)); }
+.cc-kicker { font-size: calc(11px * var(--tz)); }
+.cc-big { margin-top: calc(6px * var(--cz)); font-size: calc(27px * var(--cz)); }
+.cc-prog__title { font-size: calc(13px * var(--tz)); line-height: 1.23; }
+.cc-prog__sub { font-size: calc(12px * var(--tz)); }
+.cc-weeks__bars { gap: calc(10px * var(--cz)); margin-top: calc(6px * var(--cz)); }
+.wk__val { font-size: calc(11px * var(--tz)); }
+.wk__lab { font-size: calc(10px * var(--tz)); }
+.cc-pill { gap: calc(8px * var(--cz)); padding: 0 calc(12px * var(--cz)) 0 calc(10px * var(--cz)); }
+.cc-pill__icon { width: calc(42px * var(--cz)); height: calc(42px * var(--cz)); font-size: calc(20px * var(--cz)); }
+.cc-pill__title { font-size: calc(13px * var(--tz)); }
+.cc-pill__sub { font-size: calc(12px * var(--tz)); }
+.cc-round__txt { font-size: calc(13px * var(--tz)); }
+.cc-sort__label { font-size: calc(11px * var(--tz)); }
+.cc-edit { height: calc(28px * var(--tz)); padding: 0 calc(15px * var(--tz)); border-radius: calc(14px * var(--tz)); font-size: calc(13px * var(--tz)); }
+@media (min-width: 1800px) and (min-height: 1000px) {
+  .desktop { --cell: 72px; --cz: 1.143; --tz: 1.15; --top-gap: 32px; --cc-right: 16px; --dock-clear: 112px; }
+  .sheet { grid-template-columns: 270px minmax(0, 1fr); }
+  .side > *, .phead, .pane__scroll > *, .pane__foot { zoom: 1.15; }
+  /* more room on the screen: Week by Week grows taller (its bars read better), the other tiles keep their cell */
+  .cc { grid-template-rows: repeat(2, var(--cell)) repeat(2, calc(var(--cell) * 1.3)) var(--cell) auto auto; }
+  .dock { gap: 8px; padding: 8px 10px; border-radius: 28px; }
+  .dock .app-icon { width: 62px; border-radius: 14px; }
+}
+@media (min-width: 2200px) and (min-height: 1250px) {
+  .desktop { --cell: 96px; --cz: 1.524; --tz: 1.3; --top-gap: 36px; --cc-right: 20px; --dock-clear: 128px; }
+  .sheet { grid-template-columns: 310px minmax(0, 1fr); }
+  .side > *, .phead, .pane__scroll > *, .pane__foot { zoom: 1.3; }
+  .cc { grid-template-rows: repeat(2, var(--cell)) repeat(2, calc(var(--cell) * 1.6)) var(--cell) auto auto; }
+  .dock { gap: 10px; padding: 9px 12px; border-radius: 32px; }
+  .dock .app-icon { width: 72px; border-radius: 16.5px; }
+  .dock__label { font-size: 15px; }
+}
+/* ================= end of Overview (piece D) ================= */
 
 /* Dock glyphs */
 .app-icon--over { --c: #007aff; }
@@ -1797,6 +2051,53 @@ html:has(.dt[open]) body { overflow: hidden; }
 @media (prefers-reduced-transparency: reduce) { .signin { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(246, 246, 248, .97); } }
 @media (prefers-reduced-transparency: reduce) and (prefers-color-scheme: dark) { .signin { background: rgba(40, 40, 44, .97); } }
 @media (prefers-reduced-motion: reduce) { .signin[open] { animation: none; } }
+
+/* ================= Money: money in, and money owed to me (sidebar views and two Control Center tiles) ================= */
+.money-sq--in { --c: #00a39a; }
+.money-sq--owed { --c: #1aa179; }                     /* the green of Money Due in Ongoing */
+.money-row .row__meta { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.money-row .bar { max-width: 220px; }
+.money-row--off .row__title, .money-row--off .amt { color: var(--text-2); }
+.money-strike { text-decoration: line-through; }
+.money-via { display: inline-block; margin-right: 2px; padding: 0 6px; border-radius: 999px; font-size: 11px; font-weight: 600; line-height: 16px; color: var(--text-1); background: var(--sel); box-shadow: inset 0 0 0 .5px var(--sep); }
+.money-note { margin: 12px 6px 0; padding: 8px 12px; border-radius: 10px; font-size: 12px; line-height: 16px; color: var(--text-2); background: var(--hover); box-shadow: inset 0 0 0 .5px var(--sep); }
+.money-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0; padding: 56px 24px 44px; text-align: center; }
+.money-empty .sq { width: 44px; height: 44px; border-radius: 12px; font-size: 24px; margin-bottom: 6px; }
+.money-empty__title { margin: 0; font-size: 17px; font-weight: 600; line-height: 22px; letter-spacing: -.01em; color: var(--text-1); }
+.money-empty__text { margin: 0; max-width: 46ch; font-size: 13px; line-height: 18px; color: var(--text-2); }
+.money-fold > summary { list-style: none; cursor: pointer; align-items: center; margin-bottom: 0; border-radius: 8px; }
+.money-fold > summary::-webkit-details-marker { display: none; }
+.money-fold > summary .ic { font-size: 13px; stroke-width: 2.4; transition: transform 160ms var(--ease-snap); }
+.money-fold[open] > summary { margin-bottom: 10px; }
+.money-fold[open] > summary .ic { transform: rotate(90deg); }
+.money-fold > summary:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: 2px; }
+
+/* Control Center: Owed to you (after Money Due in Ongoing) and In vs Out for the chosen period */
+.money-tile { grid-column: 1 / -1; color: var(--cc-text); text-align: left; }
+.money-owe { height: 63px; border-radius: 999px; display: flex; align-items: center; gap: 10px; padding: 0 18px 0 10px; }
+.money-owe__icon { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 50%; color: #fff; font-size: 21px;
+  background: linear-gradient(180deg, color-mix(in srgb, #1aa179 80%, #fff), #1aa179); box-shadow: inset 0 .5px 0 rgba(255,255,255,.35); }
+.money-owe__icon .ic { stroke-width: 2.2; }
+.money-owe__text { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.money-owe__label { font-size: 13px; font-weight: 600; white-space: nowrap; }
+.money-owe__list { font-size: 12px; color: var(--cc-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.money-owe__total { font-size: 20px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.money-io { height: 138px; border-radius: 30px; padding: 13px 16px 13px; display: flex; flex-direction: column; }
+.money-io__diff { margin-top: 6px; font-size: 27px; font-weight: 600; letter-spacing: -.02em; line-height: 1; font-variant-numeric: tabular-nums; }
+.money-io__diff.is-minus { color: var(--tile-warn); }
+.money-io__lines { margin-top: auto; display: grid; gap: 7px; }
+.money-io__line { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; }
+.money-io__name { color: var(--cc-text-2); font-weight: 500; }
+.money-io__val { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.money-io__bar { height: 6px; border-radius: 3px; background: var(--cc-track); overflow: hidden; }
+.money-io__fill { height: 100%; width: 0; border-radius: 3px; background: var(--cc-on); }
+.money-io__fill--out { background: rgba(255, 255, 255, .62); }
+@media (max-width: 640px) {
+  .money-owe, .money-io { height: auto; }
+  .money-owe { min-height: 63px; }
+  .money-io { min-height: 138px; }
+}
+@media (prefers-reduced-motion: reduce) { .money-fold > summary .ic { transition: none; } }
 </style>
 </head>
 <body>
@@ -1847,6 +2148,7 @@ html:has(.dt[open]) body { overflow: hidden; }
   <symbol id="i-wash" viewBox="0 0 24 24"><rect x="5.500" y="4" width="13" height="16" rx="2.500"></rect><circle cx="12" cy="13.500" r="3.500"></circle><path d="M8.200 7h2"></path></symbol>
   <symbol id="i-shirt" viewBox="0 0 24 24"><path d="M9 4.500 4.500 7.500l2 3.500 1.500-1v9.500h8V10l1.500 1 2-3.500L15 4.500a3 3 0 0 1-6 0z"></path></symbol>
   <symbol id="i-cookie" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.500"></circle><circle cx="9.500" cy="10" r="1" fill="currentColor" stroke="none"></circle><circle cx="14.500" cy="9.500" r="1" fill="currentColor" stroke="none"></circle><circle cx="13" cy="14.500" r="1" fill="currentColor" stroke="none"></circle><circle cx="9" cy="14" r="1" fill="currentColor" stroke="none"></circle></symbol>
+  <symbol id="i-pound" viewBox="0 0 24 24"><path d="M16.6 8.4c-.5-2-2-3.2-3.9-3.2-2.3 0-3.9 1.6-3.9 4 0 2.2 1 3.4 1 5.5 0 1.7-.9 3-2.3 4.1h9.6"></path><path d="M7.2 12.6h6.6"></path></symbol>
 </svg>
 
 <div class="wallpaper" aria-hidden="true">
@@ -1912,6 +2214,12 @@ html:has(.dt[open]) body { overflow: hidden; }
       <ul class="nav" data-nav="views">
         <li><button class="navrow" data-view="overview" aria-current="page"><span class="sq" style="--c:#007aff"><svg class="ic"><use href="#i-chart"></use></svg></span><span class="navrow__label">Overview</span><span class="navrow__count" data-count="overview"></span></button></li>
         <li><button class="navrow" data-view="payments"><span class="sq" style="--c:#34c759"><svg class="ic"><use href="#i-list"></use></svg></span><span class="navrow__label">All Payments</span><span class="navrow__count" data-count="payments"></span></button></li>
+        <li hidden><button class="navrow" data-view="needs"><span class="sq" style="--c:#ff9500"><svg class="ic"><use href="#i-bang1"></use></svg></span><span class="navrow__label">Needs You</span><span class="navrow__count navrow__badge" data-count="needs"></span></button></li>
+      </ul>
+      <div class="navhead">Money</div>
+      <ul class="nav" data-nav="money">
+        <li><button class="navrow" data-view="money:in"><span class="sq money-sq--in"><svg class="ic"><use href="#i-import"></use></svg></span><span class="navrow__label">Money In</span><span class="navrow__count" data-count="money-in"></span></button></li>
+        <li><button class="navrow" data-view="money:owed"><span class="sq money-sq--owed"><svg class="ic"><use href="#i-pound"></use></svg></span><span class="navrow__label">Owed to Me</span><span class="navrow__count" data-count="money-owed"></span></button></li>
       </ul>
       <div class="navhead">Categories</div>
       <ul class="nav" data-nav="cats"></ul>
@@ -1951,8 +2259,23 @@ html:has(.dt[open]) body { overflow: hidden; }
     </section>
 
     <button class="cc-mod rim cc-pill cc-wide" data-view="cat:Girl" aria-label="Girl">
-      <span class="cc-pill__icon"><svg class="ic"><use href="#i-heart"></use></svg></span>
+      <span class="cc-pill__icon ov-ring is-empty" data-tile="girl-ring"><svg class="ov-ring__svg" viewBox="0 0 36 36" aria-hidden="true"><circle class="ov-ring__track" cx="18" cy="18" r="16"></circle><circle class="ov-ring__fill" cx="18" cy="18" r="16" pathLength="100"></circle></svg><svg class="ic"><use href="#i-heart"></use></svg></span>
       <span class="cc-pill__text"><span class="cc-pill__title" style="display:block" data-tile="girl">Girl</span><span class="cc-pill__sub" style="display:block" data-tile="girl-sub">&nbsp;</span></span>
+    </button>
+
+    <!-- Money: owed to you, and money in vs out for the chosen period -->
+    <button class="cc-mod rim money-tile money-owe" data-view="money:owed" aria-label="Owed to you" data-tile="money-owe-btn">
+      <span class="money-owe__icon"><svg class="ic"><use href="#i-pound"></use></svg></span>
+      <span class="money-owe__text"><span class="money-owe__label">Owed to you</span><span class="money-owe__list" data-tile="money-owe-list">&nbsp;</span></span>
+      <span class="money-owe__total" data-tile="money-owe">–</span>
+    </button>
+    <button class="cc-mod rim money-tile money-io" data-view="money:in" aria-label="In vs out" data-tile="money-io-btn">
+      <span class="cc-kicker" data-tile="money-io-kicker">In vs Out</span>
+      <span class="money-io__diff" data-tile="money-io-diff">–</span>
+      <span class="money-io__lines">
+        <span class="money-io__line"><span class="money-io__name">In</span><span class="money-io__bar"><span class="money-io__fill" data-tile="money-io-in-bar"></span></span><span class="money-io__val" data-tile="money-io-in">–</span></span>
+        <span class="money-io__line"><span class="money-io__name">Out</span><span class="money-io__bar"><span class="money-io__fill money-io__fill--out" data-tile="money-io-out-bar"></span></span><span class="money-io__val" data-tile="money-io-out">–</span></span>
+      </span>
     </button>
 
     <fieldset class="cc-sort" data-control="period">
@@ -2180,7 +2503,8 @@ const glass = (() => {
    - Nothing about the payments is in this file. They load from Supabase after sign-in (row level security lets
      only the owner's account read the table), and a copy of the last load is kept on this device.
    - GET only on /rest/v1. Page text always goes in with textContent, never innerHTML.
-   - Session: 'spending.session'. If there is none, the session Home saved ('home.session', same site) is used.
+   - Session: 'spending.session', shared with Home's 'home.session' (same site): the newer copy is used, and a refresh
+     is saved to both, so neither app is left holding a used refresh token.
    ============================================================ */
 (() => {
   'use strict';
@@ -2200,13 +2524,27 @@ const glass = (() => {
     'Subscriptions': ['#32ade6', 'i-repeat'], 'Eating out': ['#ff3b30', 'i-fork'], 'Coffee': ['#a2845e', 'i-cup'],
     'Gifts': ['#d9a400', 'i-gift'], 'Gambling': ['#34c759', 'i-dice'], 'Nicotine': ['#8e8e93', 'i-leaf'],
     'Laundry': ['#00a3c4', 'i-wash'], 'Snacks': ['#d98200', 'i-cookie'], 'Other': ['#6e6e73', 'i-more'],
+    'Unsorted': ['#00c7be', 'i-tray'],   // category still blank: never folded into Other
   };
+  const UNSORTED = 'Unsorted';
   const catMeta = c => CATS[c] || ['#6e6e73', 'i-more'];
   function sq(cat) { const [c, i] = catMeta(cat); const s = el('span', 'sq'); s.style.setProperty('--c', c); s.append(icon(i)); return s; }
 
   const gbp0 = n => '£' + Math.round(n).toLocaleString('en-GB');
   const gbp2 = n => '£' + Number(n).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const sum = rows => rows.reduce((a, r) => a + r.amount, 0);
+  // sums in whole pence, so totals don't drift; rows with no amount count as 0 and are flagged with noAmt
+  const sum = rows => rows.reduce((a, r) => a + Math.round(r.amount * 100), 0) / 100;
+  const noAmtCount = rows => rows.reduce((a, r) => a + (r.noAmt ? 1 : 0), 0);
+  const noAmtNote = rows => { const n = noAmtCount(rows); return n ? `${n} without an amount` : ''; };
+  const withNoAmt = (text, rows) => [text, noAmtNote(rows)].filter(Boolean).join(' · ');
+  // Largest remainder: whole-pound shares (or percentages) that add up exactly to the rounded total (or 100)
+  function shares(values, scale = 1) {
+    const raw = values.map(v => v * scale), want = Math.round(raw.reduce((a, v) => a + v, 0));
+    const fl = v => Math.floor(v + 1e-9), out = raw.map(fl); let left = want - out.reduce((a, v) => a + v, 0);
+    raw.map((v, i) => [v - fl(v), i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left > 0) { out[i]++; left--; } });
+    return out;
+  }
+  const needs = r => [!r.note && 'no note', r.noAmt && 'no amount', r.cat === UNSORTED && 'no category'].filter(Boolean);
 
   /* ---------- dates, all in London time ---------- */
   const dkeyFmt = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -2225,9 +2563,27 @@ const glass = (() => {
     del(k) { try { localStorage.removeItem(k); } catch {} },
   };
   const okSession = s => s && typeof s.access_token === 'string' && typeof s.refresh_token === 'string' && Number.isFinite(s.expires_at);
-  let session = store.get(SESSION_KEY);
-  if (!okSession(session)) { session = store.get(HOME_SESSION); if (okSession(session)) store.set(SESSION_KEY, session); else session = null; }
-  let refreshing = null;
+  // Home and Spending share one sign-in, and a refresh token works only once. So before refreshing, take the newer
+  // saved copy for the same user (the other app may have refreshed already), and after refreshing save the new
+  // session under both keys whenever Home holds this user's session, in Home's own shape.
+  let session = null, refreshing = null, authGen = 0;   // authGen changes on sign-out: anything started before it is dropped
+  function adoptSaved() {
+    const was = session;
+    for (const k of [SESSION_KEY, HOME_SESSION]) {
+      const saved = store.get(k);
+      if (okSession(saved) && (!session || (saved.id === session.id && saved.expires_at > session.expires_at))) session = saved;
+    }
+    // took Home's newer copy: save it here too, so a reload never starts from a refresh token Home already used
+    if (session && session !== was) { const { access_token, refresh_token, expires_at, email, id } = session; store.set(SESSION_KEY, { access_token, refresh_token, expires_at, email, id }); }
+  }
+  function saveSession() {
+    const { access_token, refresh_token, expires_at, email, id } = session, copy = { access_token, refresh_token, expires_at, email, id };
+    store.set(SESSION_KEY, copy);
+    const home = store.get(HOME_SESSION);
+    if (okSession(home) && home.id === id) store.set(HOME_SESSION, copy);   // a signed-out Home (no copy) stays signed out
+  }
+  adoptSaved();
+  if (session) store.set(SESSION_KEY, session);
   function withTimeout(ms) { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; }
   function authPost(grant, body) {
     return fetch(`${SB_URL}/auth/v1/token?grant_type=${grant}`, { method: 'POST', signal: withTimeout(15000), headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -2235,65 +2591,97 @@ const glass = (() => {
   function toSession(j, email) {
     return { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (+j.expires_in || 3600) * 1000, email: j.user?.email || email || '', id: j.user?.id || '' };
   }
-  function signedOutLocally() { session = null; store.del(SESSION_KEY); store.del(CACHE_KEY); rows = []; render(); applyAuth(); }
+  // the refresh token was refused: forget this sign-in here, and Home's copy too when it holds the same dead token
+  function signedOutLocally(dead) {
+    authGen++; session = null; store.del(SESSION_KEY); store.del(CACHE_KEY);
+    if (dead && store.get(HOME_SESSION)?.refresh_token === dead) store.del(HOME_SESSION);
+    rows = []; loadedAt = 0; render(); applyAuth();
+  }
   // Sign out, chosen by the person: end the session on the server and forget every saved copy on this site, Home's
   // included (it is the same sign-in), so a reload can't pick it back up.
   async function signOut() {
-    const tok = session?.access_token;
-    session = null; refreshing = null;
-    for (const k of [SESSION_KEY, HOME_SESSION, CACHE_KEY, 'home.cache']) store.del(k);
+    const tok = session?.access_token, me = session?.id;
+    authGen++; session = null; refreshing = null;
+    for (const k of [SESSION_KEY, CACHE_KEY]) store.del(k);
+    // Home's copy goes too when it is this same sign-in; another account's Home session is left alone
+    if (me && store.get(HOME_SESSION)?.id === me) { store.del(HOME_SESSION); store.del('home.cache'); }
     rows = []; loadedAt = 0; render(); applyAuth();
     if (tok) { try { await fetch(`${SB_URL}/auth/v1/logout?scope=local`, { method: 'POST', signal: withTimeout(8000), headers: { apikey: SB_KEY, Authorization: `Bearer ${tok}` } }); } catch {} }
   }
   async function accessToken(force = false) {
     if (!session) return null;
-    if (!force && session.expires_at - Date.now() > 60000) return session.access_token;
-    if (!refreshing) refreshing = (async () => {
-      const before = session.refresh_token;
-      let res;
-      try { res = await authPost('refresh_token', { refresh_token: before }); }
-      catch { throw Object.assign(new Error('offline'), { offline: true }); }
-      if (!session || session.refresh_token !== before) return;
-      if (res.status === 400 || res.status === 401) {
-        // Home (or another tab) may have just used this single-use token: take its fresh session instead of signing out
-        for (const k of [SESSION_KEY, HOME_SESSION]) { const saved = store.get(k); if (okSession(saved) && saved.refresh_token !== before) { session = saved; store.set(SESSION_KEY, session); return; } }
-        signedOutLocally(); return;
-      }
-      if (!res.ok) throw Object.assign(new Error('auth ' + res.status), { offline: res.status >= 500 });
-      const j = await res.json();
-      if (!session || session.refresh_token !== before) return;
-      session = toSession(j, session.email);
-      store.set(SESSION_KEY, session);
-    })().finally(() => { refreshing = null; });
+    const was = session;
+    adoptSaved();                       // Home or another tab may have refreshed already: never send a token it used
+    if ((!force || session !== was) && session.expires_at - Date.now() > 60000) return session.access_token;
+    if (!refreshing) {
+      const gen = authGen, before = session.refresh_token;
+      const dropped = () => gen !== authGen || !session || session.refresh_token !== before;   // signed out or replaced meanwhile
+      const p = refreshing = (async () => {
+        let res;
+        try { res = await authPost('refresh_token', { refresh_token: before }); }
+        catch { throw Object.assign(new Error('offline'), { offline: true }); }
+        if (dropped()) return;
+        if (res.status === 400 || res.status === 401) {
+          // the other app may be using this token right now: wait briefly for its fresh session instead of signing out
+          for (let i = 0; i < 2; i++) {
+            if (i) await new Promise(r => setTimeout(r, 1500));
+            if (dropped()) return;
+            for (const k of [SESSION_KEY, HOME_SESSION]) {
+              const saved = store.get(k);
+              if (okSession(saved) && saved.id === session.id && saved.refresh_token !== before && saved.expires_at > session.expires_at) { session = saved; saveSession(); return; }
+            }
+          }
+          signedOutLocally(before); return;
+        }
+        if (!res.ok) throw Object.assign(new Error('auth ' + res.status), { offline: res.status >= 500 });
+        const j = await res.json();
+        if (dropped()) return;
+        session = toSession(j, session.email);
+        saveSession();
+      })().finally(() => { if (refreshing === p) refreshing = null; });
+    }
     await refreshing;
     return session ? session.access_token : null;
   }
   async function get(path) {
+    const gen = authGen;
     for (let attempt = 0; attempt < 2; attempt++) {
       const tok = await accessToken(attempt === 1);
-      if (!tok) throw Object.assign(new Error('signed out'), { signedOut: true });
+      if (!tok || gen !== authGen) throw Object.assign(new Error('signed out'), { signedOut: true });
       let res;
       try { res = await fetch(`${SB_URL}/rest/v1/${path}`, { method: 'GET', signal: withTimeout(15000), headers: { apikey: SB_KEY, Authorization: `Bearer ${tok}` } }); }
       catch { throw Object.assign(new Error('offline'), { offline: true }); }
       if (res.status === 401 && attempt === 0) continue;
       if (res.status >= 500) throw Object.assign(new Error('http ' + res.status), { offline: true });
       if (!res.ok) throw Object.assign(new Error('http ' + res.status), { status: res.status });
-      return res.json();
+      const data = await res.json();
+      // signed out while this was on its way: nothing may reach the screen or the saved copy
+      if (gen !== authGen) throw Object.assign(new Error('signed out'), { signedOut: true });
+      return data;
     }
   }
 
   /* ---------- data ---------- */
-  let rows = [], loadedAt = 0, problem = '';
+  let rows = [], loadedAt = 0, problem = '', skipped = 0;
   const view = { name: 'overview', period: 'all', q: '' };
+  // Every row is kept: no amount -> amount 0 with noAmt (shown as "No amount"), blank category -> Unsorted.
+  // Only a row with no usable date is skipped (and counted in `skipped`), so one bad row can't stop the page.
   function shape(list) {
-    return (Array.isArray(list) ? list : []).filter(r => r && r.spent_at && r.amount != null && Number.isFinite(+r.amount)).map(r => {
-      const day = dkey(new Date(r.spent_at));
-      return { id: r.id, at: r.spent_at, day, week: weekOf(day), month: day.slice(0, 7), amount: +r.amount, merchant: r.merchant || '', card: r.card || '',
-               cat: r.category || 'Other', sub: r.subcategory || '', note: r.note || '' };
-    }).sort((a, b) => (a.at < b.at ? 1 : -1));
+    const out = []; skipped = 0;
+    for (const r of Array.isArray(list) ? list : []) {
+      try {
+        const t = r && r.spent_at ? Date.parse(r.spent_at) : NaN;
+        if (!Number.isFinite(t)) { skipped++; continue; }
+        const day = dkey(new Date(t)), a = r.amount == null || r.amount === '' ? NaN : +r.amount, noAmt = !Number.isFinite(a);
+        out.push({ id: r.id, at: r.spent_at, t, day, week: weekOf(day), month: day.slice(0, 7), amount: noAmt ? 0 : a, noAmt, merchant: r.merchant || '', card: r.card || '',
+                   cat: String(r.category || '').trim() || UNSORTED, sub: r.subcategory || '', note: String(r.note || '').trim() });
+      } catch { skipped++; }
+    }
+    return out.sort((a, b) => b.t - a.t || (b.id > a.id ? 1 : -1));
   }
   async function load() {
     problem = '';
+    const money = moneyLoad();          // Money: income, owed and Ongoing load alongside and never throw
     try {
       let list;
       if (LOCAL) {                      // a local test copy reads test-data.json (never published) instead of signing in
@@ -2302,15 +2690,39 @@ const glass = (() => {
       }
       if (!list) {
         if (!session) { applyAuth(); return; }
-        list = await get('spend?select=id,spent_at,merchant,amount,card,category,subcategory,note&order=spent_at.desc&limit=5000');
+        list = await getAllSpend();
         store.set(CACHE_KEY, { t: Date.now(), rows: list });
       }
       rows = shape(list); loadedAt = Date.now();
     } catch (e) {
       if (e.signedOut) { applyAuth(); return; }
-      problem = e.offline ? 'Offline. Showing the last copy.' : 'Couldn’t load. Showing the last copy.';
+      problem = statusAfterFailure(e.offline);
     }
+    await money;
     render();
+  }
+  // The server hands back at most 1,000 rows a request, so read page by page until a short page comes back.
+  async function getAllSpend() {
+    const PAGE = 1000, all = [];
+    for (let offset = 0; ; offset += PAGE) {
+      const page = await get(`spend?select=id,spent_at,merchant,amount,card,category,subcategory,note&order=spent_at.desc,id.desc&limit=${PAGE}&offset=${offset}`);
+      if (!Array.isArray(page)) break;
+      all.push(...page);
+      if (page.length < PAGE) break;
+    }
+    return all;
+  }
+  // Say what is really on screen: an older copy (and from when), or nothing at all.
+  function statusAfterFailure(offline) {
+    const why = offline ? 'Offline.' : 'Couldn’t load.';
+    if (!rows.length) return `${why} Nothing saved on this device yet. Try Refresh.`;
+    return loadedAt ? `${why} Showing the copy from ${when(loadedAt)}` : `${why} Showing an older copy`;
+  }
+  // 'today 14:02', 'yesterday 09:15' or 'Sat 5 Dec 14:02', in London time
+  function when(ms) {
+    const d = new Date(ms), k = dkey(d), today = dkey(new Date());
+    const hm = d.toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });
+    return `${k === today ? 'today' : k === addDays(today, -1) ? 'yesterday' : dayLabel(k)} ${hm}`;
   }
 
   /* ---------- what is on screen ---------- */
@@ -2324,13 +2736,14 @@ const glass = (() => {
   function matches(r, q) { return !q || (r.note + ' ' + r.merchant + ' ' + r.cat + ' ' + r.sub).toLowerCase().includes(q); }
   function groupBy(list, key) { const m = new Map(); for (const r of list) { const k = key(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); } return m; }
 
-  function payRow(r, showCat) {
+  function payRow(r, showCat, showMissing) {
     const li = el('li', 'row pay');
     const text = el('div', 'row__text');
     text.append(el('div', 'row__title', r.note || r.merchant || 'Payment'));
     const bits = [dayLabel(r.day)]; if (r.merchant) bits.push(r.merchant); if (showCat) bits.push(r.sub ? `${r.cat}, ${r.sub}` : r.cat);
+    if (showMissing) { const m = needs(r).join(', '); bits.unshift(m.charAt(0).toUpperCase() + m.slice(1)); }
     text.append(el('div', 'row__meta', bits.join(' · ')));
-    li.append(sq(r.cat), text, el('span', 'amt', gbp2(r.amount)));
+    li.append(sq(r.cat), text, el('span', r.noAmt ? 'amt is-missing' : 'amt', r.noAmt ? 'No amount' : gbp2(r.amount)));
     return li;
   }
   function section(title, total, items) {
@@ -2345,14 +2758,22 @@ const glass = (() => {
     const shown = rows.filter(r => inPeriod(r, today));
     const list = field('list'), total = sum(shown);
     const byCat = [...groupBy(shown, r => r.cat)].map(([c, rs]) => [c, rs, sum(rs)]).sort((a, b) => b[2] - a[2]);
+    // rounded figures that add up: whole pounds to the rounded total, percentages to 100
+    const pounds = shares(byCat.map(x => x[2])), pcts = total ? shares(byCat.map(x => x[2]), 100 / total) : byCat.map(() => 0);
+    byCat.forEach((x, i) => x.push(pounds[i], pcts[i]));     // [cat, rows, total, whole pounds, percent]
+    const todo = rows.filter(r => needs(r).length);
 
     // sidebar
     $('[data-count="overview"]').textContent = rows.length ? gbp0(total) : '';
     $('[data-count="payments"]').textContent = rows.length ? String(shown.length) : '';
+    const needRow = $('[data-view="needs"]'); needRow.closest('li').hidden = !todo.length; $('[data-count="needs"]').textContent = todo.length || '';
+    needRow.setAttribute('aria-label', `Needs you, ${todo.length} ${todo.length === 1 ? 'payment' : 'payments'}`);
+    if (view.name === 'needs' && !todo.length) view.name = 'overview';
     const nav = $('[data-nav="cats"]'); nav.replaceChildren();
-    for (const [c, , t] of byCat) {
+    for (const [c, rs, , t0] of byCat) {
       const b = el('button', 'navrow'); b.dataset.view = 'cat:' + c;
-      b.append(sq(c), el('span', 'navrow__label', c), el('span', 'navrow__count', gbp0(t)));
+      b.append(sq(c), el('span', 'navrow__label', c), el('span', 'navrow__count', '£' + t0.toLocaleString('en-GB')));
+      const n = noAmtNote(rs); if (n) b.title = `${c}: ${n}, so the total is incomplete`;
       const li = el('li'); li.append(b); nav.append(li);
     }
     $$('.navrow').forEach(b => b.dataset.view === view.name && !q ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
@@ -2368,67 +2789,609 @@ const glass = (() => {
       list.append(el('p', 'empty', session || LOCAL ? (problem || 'Loading') : 'Sign in to see your spending.'));
     } else if (q) {
       const hits = shown.filter(r => matches(r, q));
-      field('title').textContent = 'Search'; field('sub').textContent = `${hits.length} ${hits.length === 1 ? 'payment' : 'payments'} · ${words}`; field('total').textContent = gbp2(sum(hits));
-      if (!hits.length) list.append(el('p', 'empty', 'No payments match.'));
-      else for (const [d, rs] of groupBy(hits, r => r.day)) list.append(section(dayLabel(d), gbp2(sum(rs)), rs.map(r => payRow(r, true))));
+      field('title').textContent = 'Search'; field('sub').textContent = withNoAmt(`${hits.length} ${hits.length === 1 ? 'payment' : 'payments'} · ${words}`, hits); field('total').textContent = gbp2(sum(hits));
+      const moneyHits = moneySearch(q, today);   // Money: income and owed that match
+      if (!hits.length && !moneyHits.length) list.append(el('p', 'empty', 'Nothing matches.'));
+      else for (const [d, rs] of groupBy(hits, r => r.day)) list.append(section(dayLabel(d), withNoAmt(gbp2(sum(rs)), rs), rs.map(r => payRow(r, true))));
+      list.append(...moneyHits);
+    } else if (view.name === 'needs') {
+      // every payment still missing a note, an amount or a category, whatever the period
+      field('title').textContent = 'Needs You'; field('sub').textContent = `${todo.length} ${todo.length === 1 ? 'payment' : 'payments'} to fill in · all time`; field('total').textContent = '';
+      for (const [d, rs] of groupBy(todo, r => r.day)) list.append(section(dayLabel(d), `${rs.length} ${rs.length === 1 ? 'payment' : 'payments'}`, rs.map(r => payRow(r, true, true))));
+    } else if (view.name.startsWith('money:')) {
+      moneyView(list, today, words);
     } else if (view.name === 'overview') {
-      field('title').textContent = 'Overview'; field('sub').textContent = words; field('total').textContent = gbp2(total);
-      if (!shown.length) list.append(el('p', 'empty', 'Nothing spent in this period.'));
-      else {
-        const max = byCat[0][2] || 1;
-        list.append(section('By category', `${shown.length} payments`, byCat.map(([c, rs, t]) => {
-          const li = el('li', 'row cat'); li.tabIndex = 0; li.setAttribute('role', 'button'); li.dataset.view = 'cat:' + c;
-          li.setAttribute('aria-label', `${c}, ${gbp2(t)}`);
-          const text = el('div', 'row__text'); text.append(el('div', 'row__title', c));
-          const bar = el('div', 'bar'), fill = el('div', 'bar__fill'); fill.style.width = Math.max(1.5, t / max * 100) + '%'; fill.style.setProperty('--c', catMeta(c)[0]); bar.append(fill); text.append(bar);
-          const amt = el('span', 'amt', gbp2(t)); amt.append(el('small', '', `${total ? Math.round(t / total * 100) : 0}% · ${rs.length}`));
-          li.append(sq(c), text, amt); return li;
-        })));
-      }
+      ovOverview(list, shown, today);
     } else if (view.name === 'payments') {
-      field('title').textContent = 'All Payments'; field('sub').textContent = words; field('total').textContent = gbp2(total);
+      field('title').textContent = 'All Payments'; field('sub').textContent = withNoAmt(words, shown); field('total').textContent = gbp2(total);
       if (!shown.length) list.append(el('p', 'empty', 'Nothing spent in this period.'));
-      else for (const [d, rs] of groupBy(shown, r => r.day)) list.append(section(dayLabel(d), gbp2(sum(rs)), rs.map(r => payRow(r, true))));
+      else for (const [d, rs] of groupBy(shown, r => r.day)) list.append(section(dayLabel(d), withNoAmt(gbp2(sum(rs)), rs), rs.map(r => payRow(r, true))));
     } else {
-      const c = view.name.slice(4), mine = shown.filter(r => r.cat === c);
-      field('title').textContent = c; field('sub').textContent = `${words} · ${total ? Math.round(sum(mine) / total * 100) : 0}% of spending`; field('total').textContent = gbp2(sum(mine));
+      const c = view.name.slice(4), mine = shown.filter(r => r.cat === c), pct = byCat.find(x => x[0] === c)?.[4] || 0;
+      field('title').textContent = c; field('sub').textContent = withNoAmt(`${words} · ${pct}% of spending`, mine); field('total').textContent = gbp2(sum(mine));
+      list.append(ovCatTop(c, mine, today));
       if (!mine.length) list.append(el('p', 'empty', 'Nothing in this category for this period.'));
       else {
         const subs = [...groupBy(mine, r => r.sub || c)].map(([s, rs]) => [s, rs, sum(rs)]).sort((a, b) => b[2] - a[2]);
-        for (const [s, rs, t] of subs) list.append(section(s, gbp2(t), rs.map(r => payRow(r, false))));
+        for (const [s, rs, t] of subs) list.append(section(s, withNoAmt(gbp2(t), rs), rs.map(r => payRow(r, false))));
       }
     }
     const first = rows.length ? rows[rows.length - 1].day : '', last = rows.length ? rows[0].day : '';
-    field('hint').textContent = problem || (rows.length ? `${rows.length} payments · ${shortDay(first)} to ${shortDay(last)}${loadedAt ? ' · updated ' + new Date(loadedAt).toLocaleTimeString('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit' }) : ''}` : '');
+    const skip = skipped ? `${skipped} unreadable ${skipped === 1 ? 'row' : 'rows'} left out` : '';
+    field('hint').textContent = [rows.length ? problem : '', rows.length ? withNoAmt(`${rows.length} ${rows.length === 1 ? 'payment' : 'payments'}`, rows) : '', rows.length ? `${shortDay(first)} to ${shortDay(last)}` : '',
+      skip, !problem && rows.length && loadedAt ? 'updated ' + when(loadedAt) : ''].filter(Boolean).join(' · ');
     tiles(today);
+    moneyPaint(today);
   }
 
   function tiles(today) {
     const wk = weekOf(today), byWeek = groupBy(rows, r => r.week), wsum = k => sum(byWeek.get(k) || []);
-    const past = [...byWeek.keys()].filter(k => k < wk), avg = past.length ? sum(past.map(k => ({ amount: wsum(k) }))) / past.length : 0;
+    // every week from the first one with a payment, empty weeks included (as £0), so the average is honest
+    const firstWk = rows.length ? rows[rows.length - 1].week : wk, past = [];
+    for (let k = firstWk; k < wk; k = addDays(k, 7)) past.push(k);
+    const avg = past.length ? past.reduce((a, k) => a + wsum(k), 0) / past.length : 0;
+    const thisWk = byWeek.get(wk) || [], monthRows = rows.filter(r => r.month === today.slice(0, 7));
     tile('week').textContent = rows.length ? gbp0(wsum(wk)) : '–';
     tile('week-title').textContent = rows.length ? `Last week ${gbp0(wsum(addDays(wk, -7)))}` : ' ';
-    tile('week-sub').textContent = past.length ? `Average ${gbp0(avg)}` : ' ';
+    tile('week-sub').textContent = rows.length ? withNoAmt(past.length ? `Average ${gbp0(avg)}` : '', thisWk) || ' ' : ' ';
     const m = today.slice(0, 7), pm = addDays(m + '-01', -1).slice(0, 7), msum = k => sum(rows.filter(r => r.month === k));
     tile('month-name').textContent = monthName(m);
     tile('month').textContent = rows.length ? gbp0(msum(m)) : '–';
     tile('month-title').textContent = rows.length ? `${monthName(pm)} ${gbp0(msum(pm))}` : ' ';
-    tile('month-sub').textContent = rows.length ? `${rows.filter(r => r.month === m).length} payments` : ' ';
+    tile('month-sub').textContent = rows.length ? withNoAmt(`${monthRows.length} payments`, monthRows) : ' ';
 
     const box = tile('weeks'); box.replaceChildren();
-    const keys = [4, 3, 2, 1, 0].map(n => addDays(wk, -7 * n)).filter(k => k === wk || byWeek.has(k));
+    const keys = [4, 3, 2, 1, 0].map(n => addDays(wk, -7 * n)).filter(k => k === wk || k >= firstWk);
     const top = Math.max(1, ...keys.map(wsum));
     for (const k of keys) {
       const w = el('div', 'wk' + (k === wk ? ' is-now' : '')), bar = el('div', 'wk__bar');
       bar.style.height = Math.max(4, wsum(k) / top * 100) + '%';
       const wrap = el('div'); wrap.style.cssText = 'flex:1;min-height:0;width:100%;display:flex;align-items:flex-end'; wrap.append(bar);
       w.append(el('div', 'wk__val', gbp0(wsum(k))), wrap, el('div', 'wk__lab', k === wk ? 'This wk' : shortDay(k)));
-      w.setAttribute('aria-label', `Week of ${shortDay(k)}: ${gbp0(wsum(k))}`);
+      const n = noAmtNote(byWeek.get(k) || []);
+      w.setAttribute('aria-label', `Week of ${shortDay(k)}: ${gbp0(wsum(k))}${n ? ', ' + n : ''}`); if (n) w.title = `${gbp0(wsum(k))} · ${n}`;
       box.append(w);
     }
-    const girl = rows.filter(r => r.cat === 'Girl');
-    tile('girl').textContent = girl.length ? `Girl · ${gbp0(sum(girl))}` : 'Girl';
-    tile('girl-sub').textContent = girl.length ? [...groupBy(girl, r => r.sub || 'Other')].map(([s, rs]) => [s, sum(rs)]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([s, t]) => `${s} ${gbp0(t)}`).join(' · ') : ' ';
+    ovGirlTile(today);
+  }
+
+  /* ============================================================
+     Overview (piece D, ov-). The period's total as a hero with a day-by-day strip against a usual day, everyday
+     spending kept apart from one-offs (a single payment of £100 or more), a card per category with its last 4 weeks,
+     and a picture of the subcategories at the top of each category view. Only reads `rows`; a row without an amount
+     counts as £0 in every sum. A "usual" day or week is the average of the full weeks before, up to 4, since
+     tracking began, one-offs left out.
+     ============================================================ */
+  const OV_BIG = 100;
+  let ovRO = null;                                                      // keeps the day strip's labels apart as it resizes
+  const ovAmt = r => (typeof r.amount === 'number' && Number.isFinite(r.amount) ? r.amount : 0);
+  const ovSum = list => list.reduce((a, r) => a + ovAmt(r), 0);
+  const ovBig = r => ovAmt(r) >= OV_BIG;
+  const ovDays = (a, b) => Math.round((asUTC(b) - asUTC(a)) / 864e5);
+  const ovWeekday = (k, len) => asUTC(k).toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: len || 'short' });
+  const ovPct = (a, b) => (b > 0 ? Math.round(a / b * 100) : 0);
+  const ovPlural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  function ovSpan(a, b) {          // '7 – 13 Dec', '30 Nov – 6 Dec'
+    const [da, db] = [asUTC(a), asUTC(b)];
+    return da.getUTCMonth() === db.getUTCMonth() ? `${da.getUTCDate()} – ${shortDay(b)}` : `${shortDay(a)} – ${shortDay(b)}`;
+  }
+  function ovMoney(n, cls) {       // £1,995 with the pence smaller
+    const [p, d] = gbp2(n).split('.'), s = el('span', (cls || 'ov-money') + ' num');
+    s.append(p); if (d) s.append(el('span', 'ov-money__p', '.' + d));
+    return s;
+  }
+  function ovIcon(cat, cls) { const [c, i] = catMeta(cat), s = el('span', cls || 'ov-ic'); s.style.setProperty('--c', c); s.append(icon(i)); return s; }
+
+  function ovContext(today) {
+    let first = today;
+    const byDay = new Map();                                   // day -> { all, every } (every: one-offs left out)
+    for (const r of rows) {
+      if (r.day < first) first = r.day;
+      const d = byDay.get(r.day) || { all: 0, every: 0 };
+      d.all += ovAmt(r); if (!ovBig(r)) d.every += ovAmt(r);
+      byDay.set(r.day, d);
+    }
+    return { today, wk: weekOf(today), first, firstWk: weekOf(first), byDay };
+  }
+  // the full weeks before week `wk` that tracking covers, oldest first, at most n
+  function ovWeeksBefore(ctx, wk, n) { const out = []; for (let k = addDays(wk, -7); out.length < n && k >= ctx.firstWk; k = addDays(k, -7)) out.unshift(k); return out; }
+  function ovUsual(ctx, base) {
+    const weeks = ovWeeksBefore(ctx, base, 4), dow = [0, 0, 0, 0, 0, 0, 0], n = weeks.length;
+    for (const w of weeks) for (let i = 0; i < 7; i++) dow[i] += ctx.byDay.get(addDays(w, i))?.every || 0;
+    const week = n ? dow.reduce((a, b) => a + b, 0) / n : 0;
+    return { n, weeks, dow: dow.map(v => (n ? v / n : 0)), week, day: week / 7 };
+  }
+  function ovRange(ctx) {
+    const m = ctx.today.slice(0, 7);
+    if (view.period === 'week') return { from: ctx.wk, to: addDays(ctx.wk, 6), base: ctx.wk, byDow: true };
+    if (view.period === 'last') { const w = addDays(ctx.wk, -7); return { from: w, to: addDays(w, 6), base: w, byDow: true }; }
+    if (view.period === 'month') return { from: m + '-01', to: addDays(addDays(m + '-01', 32).slice(0, 7) + '-01', -1), base: ctx.wk };
+    return { from: ctx.first, to: ctx.today, base: ctx.wk };
+  }
+
+  /* the Overview pane */
+  function ovOverview(list, shown, today) {
+    const ctx = ovContext(today), rg = ovRange(ctx);
+    field('title').textContent = 'Overview';
+    field('sub').textContent = PERIOD_WORDS[view.period];
+    field('total').textContent = '';                                 // the hero shows it
+    list.append(ovHero(ctx, rg, shown));
+    const pair = el('div', 'ov-pair'), inner = el('div', 'ov-pair__in');
+    inner.append(ovWeeksCard(ctx), ovBigCard(shown));
+    pair.append(inner); list.append(pair);
+    list.append(ovCats(ctx, shown));
+  }
+
+  function ovHero(ctx, rg, shown) {
+    const us = ovUsual(ctx, rg.base), total = ovSum(shown), offs = shown.filter(ovBig), off = ovSum(offs), every = total - off;
+    const nDays = ovDays(rg.from, rg.to) + 1, upto = rg.to < ctx.today ? rg.to : ctx.today, gone = Math.max(1, ovDays(rg.from, upto) + 1);
+    const card = el('section', 'ov-hero'), inner = el('div', 'ov-hero__in'); card.append(inner);
+    card.setAttribute('aria-label', 'Spent in this period');
+    const num = el('div', 'ov-hero__num');
+    const kick = el('div', 'ov-kicker');
+    const [head, small] = view.period === 'week' ? ['Spent this week', ovSpan(rg.from, rg.to)]
+      : view.period === 'last' ? ['Spent last week', ovSpan(rg.from, rg.to)]
+      : view.period === 'month' ? [`Spent in ${monthName(rg.from.slice(0, 7))}`, rg.to > ctx.today ? `so far · ${ovPlural(gone, 'day', 'days')}` : ovPlural(nDays, 'day', 'days')]
+      : [`Spent since ${shortDay(rg.from)}`, ovPlural(gone, 'day', 'days')];
+    kick.append(el('span', '', head), el('small', '', small));
+    num.append(kick, ovMoney(total, 'ov-big'));
+    // one plain sentence that makes the number mean something, even on a Monday at £0
+    let line = '';
+    if (us.n && rg.byDow) {
+      if (view.period === 'week') {
+        const i = ovDays(rg.from, ctx.today), byNow = us.dow.slice(0, i + 1).reduce((a, b) => a + b, 0);
+        line = total ? `By the end of ${ovWeekday(ctx.today, 'long')} you’re usually at ${gbp0(byNow)}` : `Nothing yet. A usual ${ovWeekday(ctx.today, 'long')} is ${gbp0(us.dow[i])}`;
+      } else {
+        const d = every - us.week;
+        line = Math.abs(d) < 5 ? 'Everyday spending about a usual week' : `Everyday ${gbp0(Math.abs(d))} ${d > 0 ? 'more' : 'less'} than a usual week`;
+      }
+    } else if (total) line = `${gbp0(total / gone)} a day on average`;
+    if (line) num.append(el('p', 'ov-line', line));
+    const dl = el('dl', 'ov-stats');
+    const stat = (k, v) => dl.append(el('dt', '', k), el('dd', 'num', v));
+    stat('Everyday', gbp0(every));
+    stat('One-offs', offs.length ? `${gbp0(off)} · ${offs.length}` : '£0');
+    if (us.n) rg.byDow ? stat('Usual week', gbp0(us.week)) : stat('Usual day', gbp0(us.day));
+    num.append(dl);
+    inner.append(num, ovStrip(ctx, rg, us));
+    return card;
+  }
+
+  // the day-by-day strip (a bar a week once the period runs past 10 weeks), with the usual day dotted across it
+  function ovStrip(ctx, rg, us) {
+    const n = ovDays(rg.from, rg.to) + 1, weekly = n > 70, cols = [];
+    if (!weekly) for (let i = 0; i < n; i++) {
+      const k = addDays(rg.from, i), d = ctx.byDay.get(k);
+      cols.push({ k, all: d?.all || 0, every: d?.every || 0, usual: rg.byDow ? us.dow[i] : us.day, future: k > ctx.today, today: k === ctx.today });
+    } else for (let w = weekOf(rg.from); w <= rg.to; w = addDays(w, 7)) {
+      let all = 0, every = 0;
+      for (let i = 0; i < 7; i++) { const d = ctx.byDay.get(addDays(w, i)); if (d) { all += d.all; every += d.every; } }
+      cols.push({ k: w, all, every, usual: us.week, future: w > ctx.today, today: w === ctx.wk, week: true });
+    }
+    const real = cols.filter(c => !c.future);
+    // the scale follows everyday spending and the usual line; a day a one-off pushes past it is drawn broken
+    const top = Math.max(1, ...real.map(c => c.every), ...(us.n ? cols.map(c => c.usual) : [0])) * 1.2;
+    const box = el('div', 'ov-chart'), plot = el('div', 'ov-plot'), axis = el('div', 'ov-axis');
+    box.style.setProperty('--n', cols.length);
+    box.style.setProperty('--gap', cols.length <= 10 ? '14px' : cols.length <= 40 ? '4px' : '2px');
+    if (cols.length > 10) box.classList.add('is-dense');
+    const peak = real.reduce((m, c) => (c.all > (m?.all || 0) ? c : m), null);
+    cols.forEach((c, i) => {
+      const col = el('div', 'ov-col');
+      col.classList.toggle('is-future', c.future); col.classList.toggle('is-today', c.today);
+      const h = Math.min(c.all, top) / top * 100;
+      if (c.future) {
+        if (us.n && c.usual > 0) { const g = el('div', 'ov-bar ov-bar--ghost'); g.style.height = c.usual / top * 100 + '%'; col.append(g); }
+      } else if (c.all > 0) {
+        const bar = el('div', 'ov-bar'); bar.style.height = Math.max(h, 1.5) + '%';
+        const everyH = c.every / top * 100;
+        if (c.all - c.every > 0.004) { const o = el('i', 'ov-bar__off'); o.style.height = Math.max(0, (h - everyH) / h * 100) + '%'; bar.append(o); }
+        if (c.all > top) col.classList.add('is-over');
+        col.append(bar);
+      }
+      if (us.n) { const u = el('i', 'ov-col__usual'); u.style.bottom = c.usual / top * 100 + '%'; col.append(u); }
+      if (!c.future && c.all > 0 && (cols.length <= 10 || c.all > top || c === peak)) {
+        const v = el('span', 'ov-col__val num', gbp0(c.all)); v.style.bottom = `calc(${Math.max(h, 1.5)}% + 3px)`; col.append(v);
+      }
+      const when = c.week ? `Week of ${shortDay(c.k)}` : dayLabel(c.k);
+      const said = c.future ? `${when}: still to come${us.n ? `, usually ${gbp0(c.usual)}` : ''}`
+        : `${when}: ${gbp2(c.all)}${c.all - c.every > 0.004 ? `, of which ${gbp2(c.all - c.every)} one-off` : ''}${us.n ? `, usually ${gbp0(c.usual)}` : ''}`;
+      col.title = said; col.setAttribute('aria-label', said); col.setAttribute('role', 'img');
+      plot.append(col);
+      // the axis: every day in a week; in a longer period the Mondays, the first day and today
+      let lab = '';
+      if (cols.length <= 10) lab = c.today ? 'Today' : `${ovWeekday(c.k)} ${asUTC(c.k).getUTCDate()}`;
+      else if (c.today) lab = c.week ? 'This wk' : 'Today';
+      else if (c.week ? asUTC(c.k).getUTCDate() <= 7 : (i === 0 || ovWeekday(c.k) === 'Mon')) lab = shortDay(c.k);
+      const a = el('span', 'ov-lab' + (c.today ? ' is-today' : '') + (i === cols.length - 1 ? ' is-last' : ''));
+      if (lab) a.append(el('span', '', lab));
+      // in a dense strip, a Monday right before today would collide with "Today"
+      if (cols.length > 10 && !c.today && cols[i + 1]?.today && i > 0) a.replaceChildren();
+      axis.append(a);
+    });
+    box.append(plot, axis);
+    // labels over neighbouring bars can meet in a narrow strip: keep the bigger one (rechecked when the strip resizes)
+    ovRO?.disconnect(); ovRO = null;
+    if (cols.length > 10 && window.ResizeObserver) { ovRO = new ResizeObserver(() => ovDeclutter(plot)); ovRO.observe(plot); }
+    const key = el('div', 'ov-legend');
+    const item = (cls, text) => { const s = el('span'); s.append(el('i', cls), document.createTextNode(text)); key.append(s); };
+    item('', 'Everyday'); item('is-off', `One-off (${gbp0(OV_BIG)}+)`);
+    if (us.n) item('is-usual', `Usual ${weekly ? 'week' : 'day'}, last ${ovPlural(us.n, 'week', 'weeks')}`);
+    box.append(key);
+    return box;
+  }
+
+  function ovDeclutter(plot) {
+    const vals = [...plot.querySelectorAll('.ov-col__val')];
+    vals.forEach(v => { v.hidden = false; });
+    const kept = [];
+    for (const v of vals.sort((a, b) => parseFloat(b.textContent.replace(/[^\d.]/g, '')) - parseFloat(a.textContent.replace(/[^\d.]/g, '')))) {
+      const r = v.getBoundingClientRect();
+      if (kept.some(k => r.left < k.right + 4 && r.right > k.left - 4 && r.top < k.bottom && r.bottom > k.top)) v.hidden = true;
+      else kept.push(r);
+    }
+  }
+
+  // week bars split into everyday and one-offs: the shared piece of the weeks card and a category's top
+  function ovWeekCols(data, opts = {}) {
+    const box = el('div', 'ov-wks'); box.style.setProperty('--n', data.length);
+    const top = Math.max(1, ...data.map(d => d.every + d.off));
+    for (const d of data) {
+      const w = el('div', 'ov-wk' + (d.now ? ' is-now' : '')), plot = el('div', 'ov-wk__plot');
+      const vals = el('div', 'ov-wk__vals');
+      // the Overview's weeks lead with everyday (one-offs on top, faded); a category's lead with its whole week
+      if (opts.what) vals.append(el('span', 'ov-wk__val num', gbp0(d.every + d.off)));
+      else {
+        if (d.off > 0.004) vals.append(el('span', 'ov-wk__off-val num', '+' + gbp0(d.off)));
+        vals.append(el('span', 'ov-wk__val num', gbp0(d.every)));
+      }
+      const stack = el('div', 'ov-wk__stack'); stack.style.height = Math.max(d.every + d.off > 0 ? 3 : 0, (d.every + d.off) / top * 100) + '%';
+      if (d.off > 0.004) { const o = el('i', 'ov-wk__off'); o.style.flex = String(d.off); stack.append(o); }
+      if (d.every > 0) { const e = el('i', 'ov-wk__every'); e.style.flex = String(d.every); stack.append(e); }
+      if (d.now) stack.classList.add('is-now');
+      plot.append(vals, stack);
+      const said = opts.what ? `${d.now ? 'This week so far' : 'Week of ' + shortDay(d.k)}: ${opts.what} ${gbp2(d.every + d.off)}${d.off > 0.004 ? `, of which ${gbp2(d.off)} one-off` : ''}`
+        : `${d.now ? 'This week so far' : 'Week of ' + shortDay(d.k)}: everyday ${gbp2(d.every)}${d.off > 0.004 ? ` plus ${gbp2(d.off)} one-off` : ''}`;
+      w.title = said; w.setAttribute('aria-label', said); w.setAttribute('role', 'img');
+      w.append(plot, el('div', 'ov-wk__lab', d.now ? 'This wk' : shortDay(d.k)));
+      box.append(w);
+    }
+    return box;
+  }
+  function ovWeekData(ctx, test) {
+    const keys = [...ovWeeksBefore(ctx, ctx.wk, 4), ctx.wk];
+    return keys.map(k => {
+      let every = 0, off = 0;
+      for (const r of rows) if (r.week === k && (!test || test(r))) { if (ovBig(r)) off += ovAmt(r); else every += ovAmt(r); }
+      return { k, every, off, now: k === ctx.wk };
+    });
+  }
+
+  function ovWeeksCard(ctx) {
+    const data = ovWeekData(ctx), full = data.filter(d => !d.now).map(d => d.every);
+    const card = el('section', 'ov-card ov-weeks');
+    const head = el('h2', 'ov-card__head', 'Everyday, week by week');
+    let say = '';
+    if (full.length >= 3) {
+      const up = full.every((v, i) => !i || v > full[i - 1]), down = full.every((v, i) => !i || v < full[i - 1]);
+      const last = full[full.length - 1], before = full.slice(0, -1).reduce((a, b) => a + b, 0) / (full.length - 1);
+      say = up ? 'Up every week once one-offs are left out' : down ? 'Down every week once one-offs are left out'
+        : `Last week ${gbp0(last)}, against ${gbp0(before)} a week before that`;
+    } else if (full.length) say = `Last week ${gbp0(full[full.length - 1])} without one-offs`;
+    else say = 'Weeks show here once a full one is in';
+    card.append(head, el('p', 'ov-card__sub', say), ovWeekCols(data));
+    return card;
+  }
+
+  function ovBigCard(shown) {
+    const big = shown.filter(ovBig).sort((a, b) => ovAmt(b) - ovAmt(a));
+    const card = el('section', 'ov-card ov-bigs');
+    const head = el('h2', 'ov-card__head', 'Big ones');
+    if (big.length) head.append(el('small', 'num', `${big.length} · ${gbp0(ovSum(big))}`));
+    // none in this period: say so, and show the latest ones before it (newest first) so the card still tells you something
+    const latest = big.length ? [] : rows.filter(ovBig).sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, 3);
+    card.append(head, el('p', 'ov-card__sub', big.length ? `Single payments of ${gbp0(OV_BIG)} or more, kept out of everyday`
+      : `None ${view.period === 'all' ? 'yet' : PERIOD_WORDS[view.period].toLowerCase()}. ${latest.length ? 'The latest before:' : `Payments of ${gbp0(OV_BIG)} or more show here.`}`));
+    if (!big.length && !latest.length) return card;
+    if (latest.length) card.classList.add('is-past');
+    const ul = el('ul', 'ov-bigs__list');
+    for (const r of (big.length ? big : latest).slice(0, 4)) {
+      const b = el('button', 'ov-bigrow'); b.dataset.view = 'cat:' + r.cat;
+      const t = (r.note || '').split(/[.,;(]/)[0].trim();
+      const title = t.length >= 4 ? t : (r.note || r.merchant || 'Payment');
+      const text = el('span', 'ov-bigrow__text');
+      text.append(el('span', 'ov-bigrow__t', title), el('span', 'ov-bigrow__m', `${r.sub || r.cat} · ${dayLabel(r.day)}`));
+      b.append(ovIcon(r.cat, 'ov-ic ov-ic--sm'), text, el('span', 'ov-bigrow__a num', gbp2(ovAmt(r))));
+      b.title = r.note || r.merchant || '';
+      b.setAttribute('aria-label', `${title}, ${gbp2(ovAmt(r))}, ${r.cat}, ${dayLabel(r.day)}`);
+      const li = el('li'); li.append(b); ul.append(li);
+    }
+    card.append(ul);
+    if (big.length > 4) card.append(el('p', 'ov-none', `${big.length - 4} more in All Payments`));
+    return card;
+  }
+
+  // a card per category: everyday spending in the period, its share, and its last 4 full weeks
+  function ovCats(ctx, shown) {
+    const weeks = ovWeeksBefore(ctx, ctx.wk, 4), cats = new Map();
+    const get = c => { if (!cats.has(c)) cats.set(c, { c, amt: 0, n: 0, off: 0, wk: weeks.map(() => 0) }); return cats.get(c); };
+    for (const r of shown) { const o = get(r.cat); o.n++; if (ovBig(r)) o.off += ovAmt(r); else o.amt += ovAmt(r); }
+    for (const r of rows) { const i = weeks.indexOf(r.week); if (i >= 0 && !ovBig(r)) get(r.cat).wk[i] += ovAmt(r); }
+    const avg = o => (o.wk.length ? o.wk.reduce((a, b) => a + b, 0) / o.wk.length : 0);
+    const list = [...cats.values()].filter(o => o.amt > 0.004 || o.wk.some(v => v > 0.004)).sort((a, b) => b.amt - a.amt || avg(b) - avg(a));
+    const evTotal = list.reduce((a, o) => a + o.amt, 0);
+    const sec = el('section', 'ov-sec');
+    const head = el('h2', 'ov-sec__head', 'Everyday by category');
+    head.append(el('small', 'num', `${gbp0(evTotal)} · one-offs left out`), el('span', 'ov-sec__note', weeks.length ? `Bars: last ${ovPlural(weeks.length, 'week', 'weeks')}` : ''));
+    sec.append(head);
+    if (!list.length) { sec.append(el('p', 'empty', 'Nothing spent yet.')); return sec; }
+    const ul = el('ul', 'ov-grid');
+    for (const o of list) {
+      const b = el('button', 'ov-cat' + (o.amt > 0.004 ? '' : ' is-zero')); b.dataset.view = 'cat:' + o.c;
+      b.style.setProperty('--c', catMeta(o.c)[0]);
+      // trend: the last full week against the weeks before it
+      let trend = '', tword = '';
+      if (o.wk.length >= 3) {
+        const last = o.wk[o.wk.length - 1], before = o.wk.slice(0, -1).reduce((a, v) => a + v, 0) / (o.wk.length - 1);
+        if (last >= before * 1.25 && last - before >= 5) [trend, tword] = ['↑ Rising', 'rising'];
+        else if (last <= before * 0.75 && before - last >= 5) [trend, tword] = ['↓ Falling', 'falling'];
+        else if (last || before) [trend, tword] = ['Steady', 'steady'];
+      }
+      const spark = el('span', 'ov-spark'), top = Math.max(1, ...o.wk);
+      o.wk.forEach((v, i) => { const s = el('i', i === o.wk.length - 1 ? 'is-last' : ''); s.style.height = (v > 0.004 ? Math.max(12, v / top * 100) : 0) + '%'; spark.append(s); });
+      const sbox = el('span', 'ov-sparkbox'); if (o.wk.length) sbox.append(spark); if (trend) sbox.append(el('span', 'ov-trend', trend));
+      const topRow = el('span', 'ov-cat__top'); topRow.append(ovIcon(o.c), sbox);
+      const amt = el('span', 'ov-cat__amt'); amt.append(el('span', 'num', gbp0(o.amt)));
+      if (o.amt > 0.004 && evTotal > 0) amt.append(el('span', 'ov-cat__pct num', ovPct(o.amt, evTotal) + '%'));
+      const foot = [];
+      if (view.period === 'week' || view.period === 'last' || !o.n) foot.push(o.wk.length ? `usually ${gbp0(avg(o))} a week` : ovPlural(o.n, 'payment', 'payments'));
+      else foot.push(ovPlural(o.n, 'payment', 'payments'));
+      if (o.off > 0.004) foot.push(`+${gbp0(o.off)} one-off`);
+      b.append(topRow, el('span', 'ov-cat__name', o.c), amt, el('span', 'ov-cat__foot', foot.join(' · ')));
+      const weeksSaid = weeks.map((k, i) => `${shortDay(k)} ${gbp0(o.wk[i])}`).join(', ');
+      b.setAttribute('aria-label', `${o.c}: ${gbp2(o.amt)} everyday, ${ovPct(o.amt, evTotal)}%${o.off > 0.004 ? `, plus ${gbp2(o.off)} one-off` : ''}. Weeks: ${weeksSaid}${tword ? `, ${tword}` : ''}`);
+      spark.title = `Everyday a week: ${weeksSaid}`;
+      const li = el('li'); li.append(b); ul.append(li);
+    }
+    sec.append(ul);
+    return sec;
+  }
+
+  // the top of a category view: where the money went by subcategory, and the category's last weeks
+  function ovCatTop(c, mine, today) {
+    const ctx = ovContext(today), total = ovSum(mine);
+    const card = el('section', 'ov-card ov-sub'), inner = el('div', 'ov-sub__in'); card.append(inner);
+    card.style.setProperty('--c', catMeta(c)[0]);
+    const split = el('div', 'ov-sub__split');
+    const subs = [...groupBy(mine, r => r.sub || c)].map(([s, rs]) => [s, ovSum(rs), rs.length]).filter(([, t]) => t > 0.004).sort((a, b) => b[1] - a[1]);
+    const head = el('h2', 'ov-card__head', 'Where it went');
+    if (subs.length > 1) head.append(el('small', '', `${subs.length} kinds`));
+    split.append(head);
+    if (!subs.length) split.append(el('p', 'ov-none', 'Nothing in this period.'));
+    else {
+      const bar = el('div', 'ov-seg'), keys = el('ul', 'ov-keys');
+      bar.setAttribute('role', 'img');
+      bar.setAttribute('aria-label', subs.map(([s, t]) => `${s} ${gbp2(t)}, ${ovPct(t, total)}%`).join('; '));
+      subs.forEach(([s, t, n], i) => {
+        const k = Math.max(30, 100 - i * 22) + '%';
+        const seg = el('i'); seg.style.flex = String(t); seg.style.setProperty('--k', k); seg.title = `${s}: ${gbp2(t)} (${ovPct(t, total)}%)`; bar.append(seg);
+        const li = el('li'), sw = el('i'); sw.style.setProperty('--k', k);
+        li.append(sw, el('b', '', s), el('span', 'num', `${gbp0(t)} · ${ovPct(t, total)}%`)); keys.append(li);
+      });
+      split.append(bar, keys);
+    }
+    const wks = el('div', 'ov-sub__weeks');
+    const data = ovWeekData(ctx, r => r.cat === c);
+    wks.append(el('h2', 'ov-card__head', 'Week by week'), ovWeekCols(data, { what: c }));
+    inner.append(split, wks);
+    return card;
+  }
+
+  // Control Center's Girl tile: her share of the chosen period, as a ring round the heart
+  function ovGirlTile(today) {
+    const shown = rows.filter(r => inPeriod(r, today)), girl = shown.filter(r => r.cat === 'Girl');
+    const t = ovSum(girl), all = ovSum(shown), p = ovPct(t, all);
+    const of = { week: 'this week’s spending', last: 'last week’s spending', month: `${monthName(today.slice(0, 7))}’s spending`, all: 'all spending' }[view.period];
+    tile('girl').textContent = `Girl · ${gbp0(t)}`;
+    let sub;
+    if (t > 0.004) sub = `${p}% of ${of}`;
+    else {
+      const ctx = ovContext(today), weeks = ovWeeksBefore(ctx, ctx.wk, 4);
+      const u = weeks.length ? ovSum(rows.filter(r => r.cat === 'Girl' && weeks.includes(r.week))) / weeks.length : 0;
+      sub = u ? `Usually ${gbp0(u)} a week` : 'Nothing in this period';
+    }
+    tile('girl-sub').textContent = sub;
+    const ring = tile('girl-ring');
+    if (ring) { ring.style.setProperty('--p', p); ring.classList.toggle('is-empty', !(t > 0.004)); }
+    tile('girl').closest('button')?.setAttribute('aria-label', `Girl: ${gbp2(t)}, ${sub}`);
+  }
+
+  /* ============================================================
+     Money: money in (table income) and money owed to me (table owed, plus Ongoing's Money Due items).
+     Read-only, like spend. All sums are in whole pence. A failed read here never stops the spending part:
+     the money part keeps its last copy and says so quietly.
+     ============================================================ */
+  const MONEY_GREEN = '#1aa179';
+  const INCOME_CATS = { 'Student finance': ['#5856d6', 'i-cap'], 'Family': ['#ff9500', 'i-people'], 'Work': ['#007aff', 'i-folder'], 'Paid back': [MONEY_GREEN, 'i-pound'] };
+  const incomeMeta = c => INCOME_CATS[c] || ['#00a39a', 'i-import'];
+  const moneyState = { income: [], owedRaw: [], ongoing: [], failed: [], loaded: false, open: new Set() };
+  const pence = n => Math.round(Number(n) * 100);
+  const psum = list => list.reduce((a, x) => a + x, 0);
+  const moneyText = p => (p % 100 ? gbp2(p / 100) : gbp0(p / 100));            // £585.60, £1,315
+  const signed = p => (p < 0 ? '−' : p > 0 ? '+' : '') + gbp2(Math.abs(p) / 100);
+  function moneySq(c, i) { const s = el('span', 'sq'); s.style.setProperty('--c', c); s.append(icon(i)); return s; }
+
+  async function moneyRead(file, path) {
+    if (LOCAL) { try { const r = await fetch(file, { cache: 'no-store' }); if (r.ok) return await r.json(); } catch {} }
+    return get(path);
+  }
+  function incomeShape(list) {
+    return (Array.isArray(list) ? list : []).filter(r => r && r.received_at && Number.isFinite(+r.amount) && +r.amount > 0).map(r => {
+      const day = dkey(new Date(r.received_at));
+      return { id: r.id, at: r.received_at, day, week: weekOf(day), month: day.slice(0, 7), p: pence(r.amount), source: r.source || '',
+               cat: r.category || 'Other', note: r.note || '', account: r.account || '', owedId: r.owed_id ?? null };
+    }).sort((a, b) => (a.at < b.at ? 1 : -1));
+  }
+  // Ongoing's own rule for Money Due: an amount above 0 on something still waiting or paused
+  function ongoingShape(list) {
+    const things = (Array.isArray(list) ? list : []).flatMap(r => (Array.isArray(r?.doc?.things) ? r.doc.things : []));
+    return things.filter(t => t && Number(t.owed) > 0 && (t.state === 'waiting' || t.state === 'paused')).map(t => {
+      const c = Number(t.createdAt), p = pence(t.owed);
+      return { key: 'ongoing:' + t.id, who: String(t.who || t.title || 'Ongoing'), what: String(t.title || ''), p, paid: 0, out: p,
+               since: Number.isFinite(c) && c > 0 ? dkey(new Date(c)) : '', via: true, off: false };
+    });
+  }
+  async function moneyLoad() {
+    const [inc, owd, ong] = await Promise.allSettled([
+      moneyRead('test-income.json', 'income?select=*&order=received_at.desc'),
+      moneyRead('test-owed.json', 'owed?select=*'),
+      moneyRead('test-ongoing.json', 'ongoing?select=doc'),
+    ]);
+    const failed = [];
+    if (inc.status === 'fulfilled') moneyState.income = incomeShape(inc.value); else failed.push('income');
+    if (owd.status === 'fulfilled') moneyState.owedRaw = Array.isArray(owd.value) ? owd.value : []; else failed.push('owed');
+    if (ong.status === 'fulfilled') moneyState.ongoing = ongoingShape(ong.value); else failed.push('ongoing');
+    moneyState.failed = failed; moneyState.loaded = true;
+  }
+  // outstanding = amount minus the income rows paid against it; written-off rows and paid-up rows don't count
+  function owedList() {
+    const paidBy = new Map();
+    for (const r of moneyState.income) if (r.owedId != null) paidBy.set(String(r.owedId), (paidBy.get(String(r.owedId)) || 0) + r.p);
+    const mine = moneyState.owedRaw.filter(r => r && Number.isFinite(+r.amount) && +r.amount > 0).map(r => {
+      const p = pence(r.amount), paid = paidBy.get(String(r.id)) || 0;
+      return { key: 'owed:' + r.id, id: r.id, who: r.who || 'Someone', what: r.what || '', p, paid, out: p - paid,
+               since: r.since ? String(r.since).slice(0, 10) : '', off: !!r.written_off_at, offAt: r.written_off_at ? dkey(new Date(r.written_off_at)) : '', via: false };
+    });
+    const big = (a, b) => b.out - a.out || (a.since < b.since ? -1 : 1);
+    const live = mine.filter(o => !o.off && o.out > 0).sort(big), ongoing = [...moneyState.ongoing].sort(big);
+    return { live, ongoing, all: [...live, ...ongoing].sort(big), settled: mine.filter(o => !o.off && o.out <= 0), off: mine.filter(o => o.off),
+             total: psum(live.map(o => o.out)) + psum(ongoing.map(o => o.out)) };
+  }
+  function sinceText(k, today) {
+    if (!k) return '';
+    return 'since ' + asUTC(k).toLocaleDateString('en-GB', { timeZone: 'UTC', month: 'short' }) + (k.slice(0, 4) !== today.slice(0, 4) ? ' ' + k.slice(0, 4) : '');
+  }
+  function ageText(k, today) {
+    if (!k) return '';
+    const d = Math.round((asUTC(today) - asUTC(k)) / 864e5);
+    if (d < 1) return 'today';
+    if (d < 14) return d === 1 ? '1 day' : d + ' days';
+    if (d < 60) return Math.floor(d / 7) + ' weeks';
+    const m = (+today.slice(0, 4) - +k.slice(0, 4)) * 12 + (+today.slice(5, 7) - +k.slice(5, 7)) - (+today.slice(8, 10) < +k.slice(8, 10) ? 1 : 0);
+    return m < 24 ? m + ' months' : Math.floor(m / 12) + ' years';
+  }
+
+  function incomeRow(r, showCat) {
+    const li = el('li', 'row pay money-row'), text = el('div', 'row__text');
+    text.append(el('div', 'row__title', r.source || r.cat));
+    const bits = [dayLabel(r.day)];
+    if (showCat) bits.push(r.cat);
+    if (r.owedId != null) { const o = moneyState.owedRaw.find(x => String(x?.id) === String(r.owedId)); if (o) bits.push(`towards ${o.who || 'what'}’s ${moneyText(pence(o.amount))}`); }
+    if (r.note) bits.push(r.note);
+    if (r.account) bits.push(r.account);
+    text.append(el('div', 'row__meta', bits.join(' · ')));
+    const [c, i] = incomeMeta(r.cat);
+    li.append(moneySq(c, i), text, el('span', 'amt', '+' + gbp2(r.p / 100)));
+    return li;
+  }
+  function owedRow(o, today) {
+    const li = el('li', 'row pay money-row' + (o.off ? ' money-row--off' : '')), text = el('div', 'row__text');
+    text.append(el('div', 'row__title', o.who));
+    const bits = [];
+    if (o.what && o.what !== o.who) bits.push(o.what);
+    if (o.since) bits.push(sinceText(o.since, today));
+    if (o.paid > 0) bits.push(o.out > 0 ? `${moneyText(o.paid)} of ${moneyText(o.p)} paid back` : `all ${moneyText(o.p)} paid back`);
+    const meta = el('div', 'row__meta', bits.join(' · '));
+    if (o.via) meta.prepend(el('span', 'money-via', 'via Ongoing'), ' ');
+    text.append(meta);
+    if (o.paid > 0 && o.out > 0) {
+      const bar = el('div', 'bar'), fill = el('div', 'bar__fill'); fill.style.width = Math.max(2, Math.min(100, o.paid / o.p * 100)) + '%'; fill.style.setProperty('--c', MONEY_GREEN);
+      bar.append(fill); text.append(bar);
+    }
+    const amt = el('span', 'amt');
+    if (o.off) amt.append(el('span', 'money-strike', gbp2(o.out / 100))); else amt.textContent = gbp2((o.out <= 0 ? o.p : o.out) / 100);
+    const small = o.off ? 'written off' + (o.offAt ? ' ' + shortDay(o.offAt) : '') : o.out <= 0 ? 'paid back' : o.paid > 0 ? `left of ${moneyText(o.p)}` : ageText(o.since, today);
+    if (small) amt.append(el('small', '', small));
+    li.append(moneySq(MONEY_GREEN, o.via ? 'i-pound' : 'i-person'), text, amt);
+    li.setAttribute('aria-label', `${o.who}: ${gbp2(o.out / 100)}${o.via ? ', via Ongoing' : ''}${o.off ? ', written off' : ''}`);
+    return li;
+  }
+  function moneyEmpty(c, i, title, text) {
+    const d = el('div', 'money-empty'); d.append(moneySq(c, i), el('h2', 'money-empty__title', title), el('p', 'money-empty__text', text)); return d;
+  }
+  function moneyFold(key, title, count, items) {
+    const s = el('section', 'section'), d = el('details', 'money-fold'), sm = el('summary', 'section__head');
+    d.open = moneyState.open.has(key);
+    d.addEventListener('toggle', () => { d.open ? moneyState.open.add(key) : moneyState.open.delete(key); });
+    sm.append(icon('i-chev-r'), el('span', '', title), el('span', 'section__count', count));
+    const ul = el('ul', 'rows'); ul.append(...items); d.append(sm, ul); s.append(d); return s;
+  }
+  const moneyNote = text => el('p', 'money-note', text);
+  const NO_IN = { week: 'No money in this week', last: 'No money in last week', month: 'No money in this month', all: 'No money in yet' };
+
+  // the main pane for the two Money views (called from render)
+  function moneyView(list, today, words) {
+    const f = moneyState.failed;
+    if (view.name === 'money:in') {
+      const shown = moneyState.income.filter(r => inPeriod(r, today)), tot = psum(shown.map(r => r.p));
+      field('title').textContent = 'Money In';
+      field('sub').textContent = words + (shown.length ? ` · ${shown.length} ${shown.length === 1 ? 'payment' : 'payments'} in` : '');
+      field('total').textContent = shown.length ? gbp2(tot / 100) : '';
+      if (f.includes('income')) list.append(moneyNote(moneyState.income.length ? 'Couldn’t load money in just now. Showing the last copy. Spending is unaffected.' : 'Couldn’t load money in just now. Spending is unaffected.'));
+      if (!moneyState.loaded) { list.append(el('p', 'empty', 'Loading')); return; }
+      if (!shown.length) { if (!f.includes('income') || moneyState.income.length) list.append(moneyEmpty('#00a39a', 'i-import', NO_IN[view.period] || NO_IN.all, 'Income from your statements, and anything paid back to you, shows here. Give Claude a statement to add it.')); return; }
+      const cats = [...groupBy(shown, r => r.cat)].map(([c, rs]) => [c, rs, psum(rs.map(r => r.p))]).sort((a, b) => b[2] - a[2]);
+      for (const [c, rs, t] of cats) list.append(section(c, gbp2(t / 100), rs.map(r => incomeRow(r, false))));
+      return;
+    }
+    const o = owedList(), n = o.all.length;
+    field('title').textContent = 'Owed to Me';
+    field('sub').textContent = n ? `${n} ${n === 1 ? 'owes' : 'owe'} you` : '';
+    field('total').textContent = n ? gbp2(o.total / 100) : '';
+    const bad = [f.includes('owed') && 'your list', f.includes('ongoing') && 'Ongoing', f.includes('income') && 'what’s been paid back'].filter(Boolean);
+    if (bad.length) list.append(moneyNote(`Couldn’t load ${bad.join(' or ')} just now, so this may be out of date. Spending is unaffected.`));
+    if (!moneyState.loaded) { list.append(el('p', 'empty', 'Loading')); return; }
+    if (!n) list.append(moneyEmpty(MONEY_GREEN, 'i-pound', 'Nobody owes you anything', 'When someone owes you money, tell Claude and it shows here. Refunds you’re chasing in Ongoing count too.'));
+    if (o.live.length) list.append(section('Your list', gbp2(psum(o.live.map(x => x.out)) / 100), o.live.map(x => owedRow(x, today))));
+    if (o.ongoing.length) list.append(section('Via Ongoing', gbp2(psum(o.ongoing.map(x => x.out)) / 100), o.ongoing.map(x => owedRow(x, today))));
+    if (o.settled.length) list.append(moneyFold('settled', 'Paid back', String(o.settled.length), o.settled.map(x => owedRow(x, today))));
+    if (o.off.length) list.append(moneyFold('off', 'Written off', String(o.off.length), o.off.map(x => owedRow(x, today))));
+  }
+
+  // search: money in and owed that match, as extra sections under the payments (called from render)
+  function moneySearch(q, today) {
+    const inHits = moneyState.income.filter(r => inPeriod(r, today) && (r.source + ' ' + r.cat + ' ' + r.note + ' ' + r.account).toLowerCase().includes(q));
+    const owHits = owedList().all.filter(o => (o.who + ' ' + o.what + (o.via ? ' ongoing' : '')).toLowerCase().includes(q));
+    const out = [], extra = [];
+    if (inHits.length) { out.push(section('Money in', '+' + gbp2(psum(inHits.map(r => r.p)) / 100), inHits.map(r => incomeRow(r, true)))); extra.push(`${inHits.length} money in`); }
+    if (owHits.length) { out.push(section('Owed to you', gbp2(psum(owHits.map(o => o.out)) / 100), owHits.map(o => owedRow(o, today)))); extra.push(`${owHits.length} owed`); }
+    if (extra.length) field('sub').textContent += ' · ' + extra.join(' · ');
+    return out;
+  }
+
+  // sidebar counts and the two Control Center tiles (called from render)
+  function moneyPaint(today) {
+    if (!session && !LOCAL) Object.assign(moneyState, { income: [], owedRaw: [], ongoing: [], failed: [], loaded: false });   // signed out: forget it
+    const ok = moneyState.loaded, f = moneyState.failed, o = owedList();
+    const inP = psum(moneyState.income.filter(r => inPeriod(r, today)).map(r => r.p));
+    const outP = psum(rows.filter(r => inPeriod(r, today)).map(r => pence(+r.amount || 0)));
+    const inOk = ok && !(f.includes('income') && !moneyState.income.length);
+    const owOk = ok && !(f.includes('owed') && f.includes('ongoing'));
+    $('[data-count="money-in"]').textContent = inOk ? moneyText(inP) : '';
+    $('[data-count="money-owed"]').textContent = owOk && o.total > 0 ? moneyText(o.total) : '';
+
+    tile('money-owe').textContent = owOk ? gbp2(o.total / 100) : '–';
+    tile('money-owe-list').textContent = !ok ? ' ' : !owOk ? 'Couldn’t load' : (f.length ? 'May be out of date · ' : '') + (o.all.length ? o.all.map(x => `${x.who} ${moneyText(x.out)}`).join(' · ') : 'Nobody owes you anything');
+    tile('money-owe-btn').setAttribute('aria-label', owOk ? `Owed to you: ${gbp2(o.total / 100)}${o.all.length ? ` from ${o.all.length}` : ''}. Show them` : 'Owed to you. Show them');
+
+    const words = PERIOD_WORDS[view.period] || 'Everything', diff = inP - outP, top = Math.max(1, inP, outP);
+    tile('money-io-kicker').textContent = 'In vs Out · ' + words;
+    const d = tile('money-io-diff'); d.textContent = inOk ? signed(diff) : '–'; d.classList.toggle('is-minus', inOk && diff < 0);
+    tile('money-io-in').textContent = inOk ? moneyText(inP) : '–';
+    tile('money-io-out').textContent = moneyText(outP);
+    tile('money-io-in-bar').style.width = inOk && inP ? Math.max(3, inP / top * 100) + '%' : '0';
+    tile('money-io-out-bar').style.width = outP ? Math.max(3, outP / top * 100) + '%' : '0';
+    tile('money-io-btn').setAttribute('aria-label', inOk ? `In vs out, ${words.toLowerCase()}: in ${gbp2(inP / 100)}, out ${gbp2(outP / 100)}, ${diff < 0 ? 'down' : 'up'} ${gbp2(Math.abs(diff) / 100)}. Show money in` : 'In vs out. Show money in');
   }
 
   /* ---------- sign in ---------- */
@@ -2474,7 +3437,7 @@ const glass = (() => {
 
   // first paint: the copy kept on this device (only while signed in), then the live table
   const cached = store.get(CACHE_KEY);
-  if (session && cached && Array.isArray(cached.rows)) { rows = shape(cached.rows); loadedAt = cached.t || 0; }
+  try { if (session && cached && Array.isArray(cached.rows)) { rows = shape(cached.rows); loadedAt = cached.t || 0; } } catch { rows = []; }
   render();
   load();
 })();
